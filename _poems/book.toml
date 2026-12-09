@@ -1,0 +1,13 @@
+# Settings for the book at jbmelander.com/poems
+
+title = "Poems"
+author = "Joshua Brendan Melander"
+
+# How poems are numbered: "arabic" (1, 2, 3) or "roman" (I, II, III)
+numerals = "arabic"
+
+# File name of the whole-book PDF, served at /poems/<pdf_name>
+pdf_name = "melander-poems.pdf"
+
+# The site's address, for messages after publishing
+site = "https://jbmelander.com"

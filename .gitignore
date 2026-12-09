@@ -1,0 +1,4 @@
+# Poems: drafts stay on this machine; preview and caches are rebuilt.
+_poems/drafts/
+_poems/.cache/
+_preview/

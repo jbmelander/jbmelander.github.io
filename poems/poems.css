@@ -1,0 +1,77 @@
+/* pjbm's default style for /poems: white, quiet, set in Fraunces. */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/Fraunces.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/Fraunces-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 300 500;
+  font-display: swap;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #1d2230;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 350;
+  font-size: 18px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+a { color: inherit; text-decoration: underline; text-decoration-color: #c9ccd4;
+    text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+
+.top { font-size: 0.85rem; color: #6b7080; margin: 0 0 4rem; }
+
+h1 { font-weight: 400; font-size: 1.7rem; line-height: 1.25; margin: 0 0 0.5rem; }
+.num { color: #8a8f9c; margin-right: 0.5em; font-variant-numeric: oldstyle-nums; }
+
+.muted { color: #6b7080; }
+.small { font-size: 0.85rem; }
+
+/* Contents */
+
+.author { font-style: italic; color: #4a5060; margin: 0 0 3rem; }
+
+ol.contents { list-style: none; padding: 0; margin: 0 0 3rem; }
+ol.contents li { margin: 0 0 0.45rem; }
+ol.contents .draft { font-size: 0.75rem; color: #a05a2c; margin-left: 0.5em; }
+
+/* A poem */
+
+.dedication { font-style: italic; color: #4a5060; margin: 0.25rem 0 0; }
+.epigraph {
+  margin: 1.5rem auto 0;
+  max-width: 24rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #4a5060;
+}
+.epigraph .source { display: block; margin-top: 0.25rem; font-style: normal; }
+.epigraph .source::before { content: "— "; }
+
+/* The verse block is centred; its lines stay left-aligned, as in a book. */
+.verse { display: inline-block; text-align: left; margin: 2.5rem 0 2rem; }
+.stanza { margin: 0 0 1.4em; }
+.line { padding-left: 1.5em; text-indent: -1.5em; }   /* hanging indent */
+.sc { font-variant: small-caps; letter-spacing: 0.02em; }
+
+.date { font-size: 0.85rem; color: #6b7080; margin: 0 0 3rem; }
+
+.pager { font-size: 0.9rem; color: #6b7080; display: flex; justify-content: center; gap: 1.5em; }
+.pager .off { visibility: hidden; }
+
+.banner { font-size: 0.8rem; color: #a05a2c; margin: 0 0 1rem; }
