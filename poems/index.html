@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Poems, poems by Joshua Brendan Melander.">
+  <meta name="description" content="Poems by Joshua Brendan Melander.">
   <title>Poems</title>
   <link rel="stylesheet" href="/poems/poems.css">
 </head>
 <body>
-<main>
-<p class="top"><a href="/">Home</a></p>
-<h1>Poems</h1>
-<p class="author">Joshua Brendan Melander</p>
-<ol class="contents">
-  <li><span class="num">1</span><a href="/poems/1/">A Man from Helsinki</a></li>
-  <li><span class="num">2</span><a href="/poems/2/">The Form of a Limerick</a></li>
-  <li><span class="num">3</span><a href="/poems/3/">Jake</a></li>
-</ol>
-<p class="small muted"><a href="melander-poems.pdf">The whole book as a PDF</a></p>
+<!--
+  The poems page. It renders the book that pjbm publishes into book/
+  (book/book.json plus PDFs; the format is in pjbm's docs/format.md).
+  This page and poems.js / poems.css belong to the site: pjbm only ever
+  writes inside book/.
+-->
+<main id="book" data-src="/poems/book/book.json" data-home="/">
+  <noscript><p class="muted">These poems need JavaScript. <a href="/poems/book/melander-poems.pdf">The whole book is also a PDF.</a></p></noscript>
 </main>
+<script src="/poems/poems.js"></script>
 </body>
 </html>
