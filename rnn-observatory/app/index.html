@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="./assets/index-CjTY86sG.js"></script>
+  <script type="module" crossorigin src="./assets/index-CKLW_sfd.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-s-opYQUS.css">
 </head>
 <body>
@@ -31,9 +31,9 @@
         <div class="net-badge" id="net-badge" title="Active network summary">
           <span id="net-name">Kepler</span>
           <span class="sep">·</span>
-          <span id="net-n">N=220</span>
+          <span id="net-n">N=500</span>
           <span class="sep">·</span>
-          <span id="net-matrix">Dense</span>
+          <span id="net-matrix">CSR</span>
         </div>
       </div>
 
@@ -196,14 +196,6 @@
             <input id="slider-target-hz" type="range" min="5" max="240" step="1" value="60" />
           </div>
 
-          <div class="slider-field">
-            <div class="slider-head">
-              <label for="slider-dt">Step Size (dt)</label>
-              <output id="val-dt" for="slider-dt">0.050</output>
-            </div>
-            <input id="slider-dt" type="range" min="0" max="1000" step="1" value="588" />
-          </div>
-
           <div class="control-row">
             <span class="row-label">Integrator</span>
             <div class="segmented" role="group" aria-label="Numerical integrator">
@@ -250,7 +242,7 @@
           </div>
 
           <div class="meta-footnote" id="meta-footnote">
-            Seed 42 · 48,180 synapses (Dense)
+            Seed 42 · 124,750 synapses (CSR)
           </div>
         </section>
       </aside>
@@ -321,7 +313,7 @@
           <canvas id="weights-canvas" hidden aria-label="Synaptic weight matrix inspector"></canvas>
         </div>
 
-        <!-- Core ODE Sliders Dock (g, tau, sigma) -->
+        <!-- Core ODE Sliders Dock (g, alpha, sigma) -->
         <section class="ode-dock" aria-label="Core differential equation parameters">
           <div class="ode-cell">
             <div class="ode-head">
@@ -332,24 +324,24 @@
               <div class="quick-chips" role="group" aria-label="Gain presets">
                 <button type="button" class="chip-btn" data-g="0.5">0.5</button>
                 <button type="button" class="chip-btn" data-g="1.0">1.0</button>
-                <button type="button" class="chip-btn" data-g="1.5">1.5</button>
+                <button type="button" class="chip-btn" data-g="1.8">1.8</button>
                 <button type="button" class="chip-btn" data-g="2.5">2.5</button>
               </div>
             </div>
             <div class="ode-slider-row">
-              <input id="slider-g" type="range" min="0" max="5.0" step="0.01" value="1.55" />
-              <output id="val-g" for="slider-g">1.55</output>
+              <input id="slider-g" type="range" min="0" max="5.0" step="0.01" value="1.80" />
+              <output id="val-g" for="slider-g">1.80</output>
             </div>
           </div>
 
           <div class="ode-cell">
             <div class="ode-head">
-              <label for="slider-tau">Time Constant (τ)</label>
-              <span id="dt-tau-ratio" class="ode-submeta">dt/τ=0.05</span>
+              <label for="slider-alpha">Alpha (α)</label>
+              <span id="alpha-submeta" class="ode-submeta">dt / τ</span>
             </div>
             <div class="ode-slider-row">
-              <input id="slider-tau" type="range" min="0" max="1000" step="1" value="500" />
-              <output id="val-tau" for="slider-tau">1.00</output>
+              <input id="slider-alpha" type="range" min="0" max="1000" step="1" value="562" />
+              <output id="val-alpha" for="slider-alpha">0.050</output>
             </div>
           </div>
 
@@ -537,9 +529,9 @@
             <span class="rule"></span>
           </div>
           <div class="equation-card" id="equation-card">
-            <span class="eq-tau" id="eq-tau">1.00</span>·dx<sub>i</sub>/dt = −x<sub>i</sub> +
-            <span class="eq-g" id="eq-g">1.55</span>·ΣW<sub>ij</sub>φ(x<sub>j</sub>) + I<sub>i</sub> +
-            <span class="eq-sigma" id="eq-sigma">0.00</span>√τ ξ<sub>i</sub>
+            Δx<sub>i</sub> = <span class="eq-tau" id="eq-alpha">0.050</span>·(−x<sub>i</sub> +
+            <span class="eq-g" id="eq-g">1.80</span>·ΣW<sub>ij</sub>φ(x<sub>j</sub>) + I<sub>i</sub>) +
+            <span class="eq-sigma" id="eq-sigma">0.00</span>√α ξ<sub>i</sub>
           </div>
         </section>
       </aside>
@@ -550,8 +542,8 @@
       <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
         <header class="modal-header">
           <div>
-            <h2 id="modal-new-title">New Network</h2>
-            <p class="modal-subtitle">Continuous-time rate RNN · Vogel golden-angle disk</p>
+            <h2 id="modal-new-title">Configure Your Network</h2>
+            <p class="modal-subtitle">Continuous-time rate RNN · Sompolinsky–Abbott–Sussillo scaling</p>
           </div>
           <button id="btn-close-new" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </header>
@@ -571,25 +563,33 @@
             <div class="slider-field">
               <div class="slider-head">
                 <label for="draft-n">Neurons (N)</label>
-                <output id="val-draft-n" for="draft-n">220</output>
+                <output id="val-draft-n" for="draft-n">500</output>
               </div>
-              <input id="draft-n" type="range" min="16" max="2000" step="4" value="220" />
+              <input id="draft-n" type="range" min="16" max="2000" step="4" value="500" />
             </div>
 
             <div class="slider-field">
               <div class="slider-head">
                 <label for="draft-g">Coupling Gain (g)</label>
-                <output id="val-draft-g" for="draft-g">1.55</output>
+                <output id="val-draft-g" for="draft-g">1.80</output>
               </div>
-              <input id="draft-g" type="range" min="0.1" max="3.5" step="0.02" value="1.55" />
+              <input id="draft-g" type="range" min="0.1" max="3.5" step="0.02" value="1.80" />
             </div>
 
             <div class="slider-field">
               <div class="slider-head">
                 <label for="draft-sparsity">Sparsity</label>
-                <output id="val-draft-sparsity" for="draft-sparsity">0% (Dense)</output>
+                <output id="val-draft-sparsity" for="draft-sparsity">50% (CSR)</output>
               </div>
-              <input id="draft-sparsity" type="range" min="0" max="0.95" step="0.01" value="0" />
+              <input id="draft-sparsity" type="range" min="0" max="0.95" step="0.01" value="0.50" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="draft-alpha">Alpha (α = dt/τ)</label>
+                <output id="val-draft-alpha" for="draft-alpha">0.050</output>
+              </div>
+              <input id="draft-alpha" type="range" min="0" max="1000" step="1" value="562" />
             </div>
 
             <div class="slider-field">
@@ -632,7 +632,7 @@
               <canvas id="preview-canvas" aria-label="Disk geometry preview"></canvas>
             </div>
             <div class="preview-stats" id="preview-stats">
-              220 neurons · ~48,180 synapses · Dense matrix
+              500 neurons · ~124,750 synapses · CSR sparse
             </div>
           </div>
         </div>
@@ -678,29 +678,29 @@
         <header class="modal-header">
           <div>
             <h2 id="modal-math-title">Equations &amp; Model Reference</h2>
-            <p class="modal-subtitle">Live-annotated Sompolinsky-Crisanti-Sommers continuous-time rate RNN</p>
+            <p class="modal-subtitle">Sompolinsky–Crisanti–Sommers (1988) · Sussillo &amp; Abbott (2009)</p>
           </div>
           <button id="btn-close-math" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </header>
 
         <div class="math-body">
           <div class="math-block">
-            <h3>1. Membrane Dynamics</h3>
+            <h3>1. Membrane Dynamics &amp; Alpha (α = Δt / τ)</h3>
             <div class="math-formula">
-              τ · dx<sub>i</sub>/dt = −x<sub>i</sub> + g ∑<sub>j=1..N</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + I<sub>i</sub>(t) + σ√τ ξ<sub>i</sub>(t)
+              dx<sub>i</sub>/d(t/τ) = −x<sub>i</sub> + g ∑<sub>j=1..N</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + I<sub>i</sub>(t) + σ ξ<sub>i</sub>(t)
             </div>
             <p>
-              Each neuron integrates leak (−x<sub>i</sub>), recurrent drive from the network, external input I<sub>i</sub>(t) (from spatial pokes or downsampled webcam projection), and additive Gaussian white noise ξ<sub>i</sub>(t).
+              Time is measured in units of the membrane time constant τ, with dimensionless integration step <strong>α = Δt / τ</strong> (forward Euler: x<sub>i</sub> ← (1 − α)x<sub>i</sub> + α(g ∑W<sub>ij</sub>φ(x<sub>j</sub>) + I<sub>i</sub>) + σ√α ξ<sub>i</sub>; default integrator is 4th-order Runge–Kutta with step α).
             </p>
           </div>
 
           <div class="math-block">
-            <h3>2. Connectivity &amp; Chaos Transition</h3>
+            <h3>2. Sompolinsky / Sussillo–Abbott Coupling Gain g</h3>
             <div class="math-formula">
-              W<sub>ij</sub> ~ N(0, 1 / (p(N − 1))) with probability p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0
+              W<sub>ij</sub> ~ N(0, 1 / (p(N − 1))) with prob p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0 &nbsp;⇒&nbsp; ∑<sub>j</sub> Var(gW<sub>ij</sub>) = g²
             </div>
             <p>
-              Normalizing variance by p(N − 1) places the bulk eigenvalue disk of W at radius ≈ 1 across any network size N and sparsity. For φ(x) = tanh(x), the network decays to a silent fixed point when <strong>g &lt; 1</strong> and transitions to sustained chaos for <strong>g &gt; 1</strong>.
+              Matching Sompolinsky, Crisanti &amp; Sommers (1988), Sussillo &amp; Abbott (2009), and Rajan, Abbott &amp; Sompolinsky (2010), each nonzero synapse has variance 1/(p(N − 1)), placing the bulk eigenvalue disk of gW at radius <strong>g</strong> independent of N and sparsity. For φ(x) = tanh(x), the network decays to zero for <strong>g &lt; 1</strong> and exhibits self-sustained chaos for <strong>g &gt; 1</strong>.
             </p>
           </div>
 
