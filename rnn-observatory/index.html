@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RNN Observatory — an interactive Rust desktop simulator for continuous-time random recurrent neural networks with STDP plasticity, webcam input projection, and per-neuron audio readout.">
+  <title>RNN Observatory — Joshua Brendan Melander</title>
+  <link rel="icon" href="assets/logo_mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topbar" aria-label="Primary">
+  <div class="topbar-inner">
+    <a class="brand-back" href="../">
+      <img src="assets/logo_mark.svg" alt="RNN Observatory mark">
+      <span>← jbmelander.com</span>
+    </a>
+    <div class="nav-links">
+      <a href="#dynamics">Dynamics</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#camera">Camera</a>
+      <a href="#audio">Audio</a>
+      <a href="#build">Build</a>
+      <a href="https://github.com/jbmelander/pet_rnn">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ── hero ──────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Rust · Desktop Simulator</p>
+      <h1>RNN Observatory</h1>
+      <p class="hero-lede">
+        An interactive observatory for exploring continuous-time random recurrent neural networks in real time—with spatial perturbation, rate-based STDP and sleep pruning, live webcam projection, and electrophysiology-style audio readout.
+      </p>
+
+      <div class="equation-box" aria-label="Governing differential equation">
+        τ dx<sub>i</sub>/dt = −x<sub>i</sub> + <span class="eq-var">g</span> Σ<sub>j</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + <span class="eq-ext">I<sub>i</sub>(t)</span> + σ√τ ξ<sub>i</sub>(t)
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/jbmelander/pet_rnn">View Source on GitHub</a>
+        <button class="cmd-copy" id="copy-cmd" type="button" title="Copy run command">
+          <span class="prompt">$</span>
+          <span>cargo run --release</span>
+          <span class="copied-tag" aria-live="polite"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live interactive mini-observatory -->
+    <div class="sim-stage" aria-label="Interactive live RNN preview">
+      <div class="sim-header">
+        <span id="sim-regime">supercritical · chaotic</span>
+        <div class="sim-controls-inline">
+          <button class="mini-btn" id="btn-perturb" type="button">Perturb</button>
+          <button class="mini-btn" id="btn-pause" type="button">Pause</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="rnn-canvas"></canvas>
+      </div>
+
+      <div class="trace-wrap">
+        <div class="trace-meta">
+          <span class="neuron-tag" id="trace-neuron-tag">Neuron #12</span>
+          <span id="trace-readout">φ = +0.000</span>
+        </div>
+        <canvas id="trace-canvas"></canvas>
+      </div>
+
+      <div class="sliders-dock">
+        <div class="slider-cell">
+          <label for="slider-g"><span>Gain (g)</span><span class="val" id="val-g">1.65</span></label>
+          <input id="slider-g" type="range" min="0" max="3.5" step="0.01" value="1.65">
+        </div>
+        <div class="slider-cell">
+          <label for="slider-tau"><span>Time Const (τ)</span><span class="val" id="val-tau">1.00</span></label>
+          <input id="slider-tau" type="range" min="0.2" max="4.0" step="0.05" value="1.00">
+        </div>
+        <div class="slider-cell">
+          <label for="slider-sigma"><span>Noise (σ)</span><span class="val" id="val-sigma">0.020</span></label>
+          <input id="slider-sigma" type="range" min="0" max="0.4" step="0.005" value="0.02">
+        </div>
+      </div>
+
+      <p class="sim-hint">Left-click neuron to inspect · Right-click disk to poke · Live JS preview (N = 160)</p>
+    </div>
+  </section>
+
+  <!-- ── dynamics ──────────────────────────────────────────────────────── -->
+  <section class="block" id="dynamics">
+    <div class="section-head">
+      <h2>Continuous-Time Dynamics</h2>
+      <span class="section-tag">Var(Wᵢⱼ) = 1 / [p·(N−1)]</span>
+    </div>
+    <p class="section-prose">
+      Synaptic weights are drawn deterministically from a seed with variance normalized by effective fan-in <em>p(N − 1)</em> and zero self-coupling. Across network sizes and sparsities, the bulk eigenvalue disk has unit radius—putting the transition to chaos right around <em>g = 1.0</em>.
+    </p>
+    <div class="tri-grid">
+      <article class="tri-item">
+        <p class="kicker kicker-teal">g &lt; 1.0</p>
+        <h3>Subcritical Fixed Point</h3>
+        <p>Leak decay dominates recurrent feedback. Perturbations and sensory kicks relax smoothly back toward zero.</p>
+      </article>
+      <article class="tri-item">
+        <p class="kicker kicker-ok">g ≈ 1.0</p>
+        <h3>Critical Edge of Chaos</h3>
+        <p>Eigenvalues cross the stability boundary, producing slow collective modes, long transients, and sustained ripples.</p>
+      </article>
+      <article class="tri-item">
+        <p class="kicker kicker-amber">g &gt; 1.0</p>
+        <h3>Self-Sustained Chaos</h3>
+        <p>Irregular, high-dimensional spontaneous fluctuations that never repeat—integrable with 4th-order Runge-Kutta or Forward Euler.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── workspace ─────────────────────────────────────────────────────── -->
+  <section class="block" id="workspace">
+    <div class="section-head">
+      <h2>Split Observatory Workspace</h2>
+      <span class="section-tag">Circle · Heatmap · Weights</span>
+    </div>
+    <p class="section-prose">
+      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits plasticity, camera input, and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core ODE sliders directly beneath the central viewport.
+    </p>
+    <figure class="figure-frame">
+      <img src="assets/schematic_app_overview.png" alt="RNN Observatory split workspace architecture showing left controls, center circular disk and ODE sliders, and right oscilloscope and audio inspector">
+      <figcaption class="figure-caption">
+        <span>Three-zone layout with collapsible panels ([ / ] / Tab) and instant view switching (1 / H / W).</span>
+        <span class="zoom-hint">Click to zoom</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── camera mode ───────────────────────────────────────────────────── -->
+  <section class="block" id="camera">
+    <div class="section-head">
+      <h2>Camera Input Mode</h2>
+      <span class="section-tag">V4L2 · Retinotopic or Random</span>
+    </div>
+    <p class="section-prose">
+      Press <code>C</code> to stream live V4L2 video on a background thread. Frames are center-cropped, box-downsampled to an 8×8–32×32 grid, transformed into centered contrast, brightness, or frame-difference motion, and projected onto neuron subsets as external drive <em>I<sub>i</sub>(t)</em>.
+    </p>
+    <figure class="figure-frame">
+      <img src="assets/schematic_webcam_mapping.png" alt="Camera input pipeline showing Jerome Lettvin portrait center-cropped, box-downsampled to 16x16, and retinotopically projected onto the driven 220-neuron RNN disk">
+      <figcaption class="figure-caption">
+        <span>Actual RK4-driven N = 220 network state from a 16×16 retinotopic projection of Jerome Lettvin (MIT Bldg 20, 1952).</span>
+        <span class="zoom-hint">Click to zoom</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── audio readout ─────────────────────────────────────────────────── -->
+  <section class="block" id="audio">
+    <div class="section-head">
+      <h2>Per-Neuron Audio Readout</h2>
+      <span class="section-tag">64-Voice Polyphonic Synth</span>
+    </div>
+    <p class="section-prose">
+      Attach an audio threshold probe to any neuron to listen to network activity as it evolves—modeled on an electrophysiology audio monitor. Crossing a configurable threshold on <em>φ(x<sub>i</sub>)</em> or <em>x<sub>i</sub></em> fires a lock-free <code>cpal</code> voice (Click, Pure Tone, Ping, or Soft Pop) in sync with visual pulse rings on the disk.
+    </p>
+    <figure class="figure-frame">
+      <img src="assets/schematic_audio_readout.png" alt="Per-neuron audio readout pipeline from probed neurons to oscilloscope threshold detector, 64-voice cpal synthesizer, and listening ear">
+      <figcaption class="figure-caption">
+        <span>Threshold crossing detection with refractory lockout, pentatonic auto-pitching, and real-time playback.</span>
+        <span class="zoom-hint">Click to zoom</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── controls & build ──────────────────────────────────────────────── -->
+  <section class="block" id="build">
+    <div class="section-head">
+      <h2>Controls &amp; Building from Source</h2>
+      <span class="section-tag">Rust · eframe / egui</span>
+    </div>
+
+    <figure class="figure-frame" style="margin-bottom: 2.25rem;">
+      <img src="assets/schematic_hotkeys.png" alt="RNN Observatory mouse interactions and keyboard shortcuts field guide">
+      <figcaption class="figure-caption">
+        <span>Mouse interactions and keyboard shortcuts across Circle, Heatmap, and Weight Matrix views.</span>
+        <span class="zoom-hint">Click to zoom</span>
+      </figcaption>
+    </figure>
+
+    <div class="build-grid">
+      <pre class="code-block"><span class="comment"># Debian / Ubuntu audio headers for cpal</span>
+sudo apt-get install libasound2-dev
+
+<span class="comment"># Clone, test, and launch</span>
+git clone https://github.com/jbmelander/pet_rnn.git
+cd pet_rnn
+cargo test
+cargo run --release</pre>
+
+      <ul class="spec-list">
+        <li><strong>Dense &amp; CSR Sparse Weights</strong> — automatically switches to compressed sparse row storage above 45% sparsity.</li>
+        <li><strong>Live STDP &amp; Sleep Pruning</strong> — toggle rate-based plasticity (<code>L</code>) and synaptic downscaling/pruning (<code>Z</code>) and inspect <em>J = gW</em> live.</li>
+        <li><strong>Compact Seed Snapshots</strong> — unmodified weights reconstruct from <code>(seed, N, sparsity)</code>; only learned weights serialize to JSON.</li>
+        <li><strong>Fixed-Rate Scheduler</strong> — decouples simulation Hz from display refresh with overrun detection and frame-budget clamping.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>RNN Observatory · <a href="../">Joshua Brendan Melander</a></span>
+  <span><a href="https://github.com/jbmelander/pet_rnn">github.com/jbmelander/pet_rnn</a></span>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed schematic">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script src="sim.js"></script>
+</body>
+</html>

@@ -127,6 +127,21 @@
 
     .paper-venue span { font-style: italic; }
 
+    .section-heading {
+      font-weight: 400;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7080;
+      margin: 3.25rem 0 1.75rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e6e8ee;
+    }
+
+    .software-thumb {
+      border-radius: 6px;
+    }
+
     .small {
       margin: 3.5rem 0 0;
       font-size: 0.85rem;
@@ -187,6 +202,21 @@
         <p class="paper-title"><a href="melander2021_cellreports.pdf">Distinct <em>in vivo</em> dynamics of excitatory synapses onto cortical pyramidal neurons and parvalbumin-positive interneurons</a></p>
         <p class="paper-note">Two-photon imaging of endogenous PSD-95 over four weeks in adult mouse cortex. Excitatory shaft synapses onto PV+ interneurons turn over less and vary less in weight than spines on pyramidal cells.</p>
         <p class="paper-venue"><span>Cell Reports, 2021</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="papers" aria-labelledby="software-heading">
+    <h2 class="section-heading" id="software-heading">Software</h2>
+
+    <div class="paper">
+      <a href="rnn-observatory/">
+        <img class="software-thumb" src="rnn-observatory/assets/social_square.png" width="960" height="960" alt="RNN Observatory continuous-time neural network simulator">
+      </a>
+      <div>
+        <p class="paper-title"><a href="rnn-observatory/">RNN Observatory</a></p>
+        <p class="paper-note">Interactive Rust desktop simulator for continuous-time random recurrent neural networks, with spatial perturbation, live STDP and sleep pruning, downsampled V4L2 webcam projection, and per-neuron audio threshold readouts.</p>
+        <p class="paper-venue"><span>Rust · eframe/egui</span> · <a href="rnn-observatory/">project page</a> · <a href="https://github.com/jbmelander/pet_rnn">code</a></p>
       </div>
     </div>
   </section>
