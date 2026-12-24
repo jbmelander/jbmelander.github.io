@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RNN Observatory — an interactive Rust desktop simulator for continuous-time random recurrent neural networks with STDP plasticity, webcam input projection, and per-neuron audio readout.">
+  <meta name="description" content="RNN Observatory — an interactive Rust &amp; WebAssembly simulator for continuous-time random recurrent neural networks with spatial perturbation, webcam input projection, and per-neuron audio readout.">
   <title>RNN Observatory — Joshua Brendan Melander</title>
   <link rel="icon" href="assets/logo_mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
       <p class="eyebrow">Rust · WebAssembly &amp; Desktop Simulator</p>
       <h1>RNN Observatory</h1>
       <p class="hero-lede">
-        An interactive observatory for exploring continuous-time random recurrent neural networks in real time—with spatial perturbation, rate-based STDP and sleep pruning, live webcam projection, and electrophysiology-style audio readout.
+        An interactive observatory for exploring continuous-time random recurrent neural networks in real time—with spatial perturbation, live webcam projection, and electrophysiology-style audio readout.
       </p>
 
       <div class="equation-box" aria-label="Governing differential equation">
@@ -137,7 +137,7 @@
       <span class="section-tag">Circle · Heatmap · Weights</span>
     </div>
     <p class="section-prose">
-      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits plasticity, camera input, and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core ODE sliders directly beneath the central viewport.
+      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits camera input and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core ODE sliders directly beneath the central viewport.
     </p>
     <figure class="figure-frame">
       <img src="assets/schematic_app_overview.png" alt="RNN Observatory split workspace architecture showing left controls, center circular disk and ODE sliders, and right oscilloscope and audio inspector">
@@ -152,10 +152,10 @@
   <section class="block" id="camera">
     <div class="section-head">
       <h2>Camera Input Mode</h2>
-      <span class="section-tag">V4L2 · Retinotopic or Random</span>
+      <span class="section-tag">Retinotopic or Random</span>
     </div>
     <p class="section-prose">
-      Press <code>C</code> to stream live V4L2 video on a background thread. Frames are center-cropped, box-downsampled to an 8×8–32×32 grid, transformed into centered contrast, brightness, or frame-difference motion, and projected onto neuron subsets as external drive <em>I<sub>i</sub>(t)</em>.
+      Press <code>C</code> to stream live webcam video. Frames are center-cropped, box-downsampled to an 8×8–32×32 grid, transformed into frame-difference motion, centered contrast, or brightness, and projected onto neuron subsets as external drive <em>I<sub>i</sub>(t)</em>.
     </p>
     <figure class="figure-frame">
       <img src="assets/schematic_webcam_mapping.png" alt="Camera input pipeline showing Jerome Lettvin portrait center-cropped, box-downsampled to 16x16, and retinotopically projected onto the driven 220-neuron RNN disk">
@@ -211,8 +211,8 @@ cargo run --release</pre>
 
       <ul class="spec-list">
         <li><strong>Dense &amp; CSR Sparse Weights</strong> — automatically switches to compressed sparse row storage above 45% sparsity.</li>
-        <li><strong>Live STDP &amp; Sleep Pruning</strong> — toggle rate-based plasticity (<code>L</code>) and synaptic downscaling/pruning (<code>Z</code>) and inspect <em>J = gW</em> live.</li>
-        <li><strong>Compact Seed Snapshots</strong> — unmodified weights reconstruct from <code>(seed, N, sparsity)</code>; only learned weights serialize to JSON.</li>
+        <li><strong>Rust + WebAssembly SIMD Engine</strong> — runs the same continuous-time RK4/Euler core natively on desktop or in-browser via <code>simd128</code>.</li>
+        <li><strong>Compact Seed Snapshots</strong> — synaptic weights reconstruct deterministically from <code>(seed, N, sparsity)</code>, keeping saved networks lightweight.</li>
         <li><strong>Fixed-Rate Scheduler</strong> — decouples simulation Hz from display refresh with overrun detection and frame-budget clamping.</li>
       </ul>
     </div>
