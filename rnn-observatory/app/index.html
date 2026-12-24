@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta
     name="description"
-    content="RNN Observatory (Web Prototype) — continuous-time random recurrent neural network simulator powered by Rust/WebAssembly with live spatial perturbation, STDP plasticity, sleep pruning, and multi-trace oscilloscope."
+    content="RNN Observatory — interactive browser simulator for continuous-time random recurrent neural networks, powered by Rust and WebAssembly with spatial perturbation, live activity heatmaps, weight matrix inspection, webcam input projection, and per-neuron audio readout."
   />
-  <title>RNN Observatory — Interactive Web Simulator</title>
+  <title>RNN Observatory — Web Simulator</title>
   <link rel="icon" href="./logo_mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,16 +15,17 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="./assets/index-Ba5uX0wi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C15OTTFs.css">
+  <script type="module" crossorigin src="./assets/index-CjTY86sG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-s-opYQUS.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
     <!-- ── Top Masthead / Transport Bar ──────────────────────────────────── -->
     <header class="topbar" role="banner">
       <div class="topbar-left">
+        <a class="back-link" href="../" title="Back to RNN Observatory overview">←</a>
         <div class="brand">
-          <img src="./logo_mark.svg" alt="" class="brand-mark" width="24" height="24" />
+          <img src="./logo_mark.svg" alt="" class="brand-mark" width="22" height="22" />
           <h1 class="brand-title">RNN Observatory</h1>
         </div>
         <div class="net-badge" id="net-badge" title="Active network summary">
@@ -34,27 +34,48 @@
           <span id="net-n">N=220</span>
           <span class="sep">·</span>
           <span id="net-matrix">Dense</span>
-          <span class="sep">·</span>
-          <span class="wasm-tag" id="engine-tag">Rust/WASM</span>
         </div>
       </div>
 
-      <div class="topbar-center" role="group" aria-label="Simulation transport">
-        <button id="btn-play-pause" class="transport-btn is-playing" type="button" title="Play / Pause (Space)">
-          <span class="transport-icon" id="play-icon" aria-hidden="true">❚❚</span>
-          <span id="play-label">Pause</span>
-        </button>
-        <button id="btn-step" class="icon-btn" type="button" title="Single integration step (S)">
-          Step
-        </button>
-        <div class="perf-readout" id="perf-readout" title="Measured update rate and Rust/WASM step cost">
-          <span id="actual-hz">60 Hz</span>
-          <span class="sep">·</span>
-          <span id="step-ms">0.00 ms</span>
+      <div class="topbar-center">
+        <div class="segmented view-switcher" role="tablist" aria-label="Primary viewport">
+          <button type="button" role="tab" aria-selected="true" class="seg-btn is-selected" data-view="circle" title="Vogel disk network view (1)">
+            Circle <kbd>1</kbd>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="seg-btn" data-view="heatmap" title="Neurons × Time activity heatmap (H)">
+            Heatmap <kbd>H</kbd>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="seg-btn" data-view="weights" title="Synaptic weight matrix inspector (W)">
+            Weights <kbd>W</kbd>
+          </button>
+        </div>
+
+        <div class="transport-group" role="group" aria-label="Simulation transport">
+          <button id="btn-play-pause" class="transport-btn is-playing" type="button" title="Play / Pause (Space)">
+            <span class="transport-icon" id="play-icon" aria-hidden="true">❚❚</span>
+            <span id="play-label">Pause</span>
+          </button>
+          <button id="btn-step" class="icon-btn" type="button" title="Single integration step (S)">
+            Step
+          </button>
+          <div class="perf-readout" id="perf-readout" title="Measured simulation rate and Rust/WASM step time">
+            <span id="actual-hz">60 Hz</span>
+            <span class="sep">·</span>
+            <span id="step-ms">0.00 ms</span>
+          </div>
         </div>
       </div>
 
       <div class="topbar-right">
+        <button id="btn-mute" class="icon-btn" type="button" title="Mute / unmute audio readout (M)" aria-pressed="false">
+          ♪
+        </button>
+        <button id="btn-math" class="icon-btn" type="button" title="Equations & Math reference (E)">
+          Eq
+        </button>
+        <button id="btn-storage" class="icon-btn" type="button" title="Save / Load networks (Ctrl+S)">
+          Save/Load
+        </button>
         <label class="select-wrap" title="Diverging activity colormap">
           <span class="sr-only">Colormap</span>
           <select id="select-colormap" class="compact-select" aria-label="Colormap">
@@ -70,7 +91,7 @@
           ]
         </button>
         <button id="btn-new-network" class="primary-btn" type="button" title="Create a new network (N)">
-          + New Network
+          + New
         </button>
       </div>
     </header>
@@ -79,72 +100,88 @@
     <div class="workspace" id="workspace">
       <!-- Left Controls Panel -->
       <aside class="side-panel left-panel" id="left-panel" aria-label="Simulation controls">
+        <!-- External Input · Webcam -->
         <section class="panel-section">
           <div class="section-head">
-            <h2>Plasticity &amp; Sleep</h2>
+            <h2>External Input · Webcam</h2>
             <span class="rule"></span>
           </div>
 
-          <label class="toggle-row" for="toggle-stdp">
-            <span class="toggle-text">
-              <span>STDP Learning</span>
-              <kbd>L</kbd>
-            </span>
-            <input id="toggle-stdp" type="checkbox" class="switch-input" />
-            <span class="switch-track" aria-hidden="true"></span>
-          </label>
+          <button id="btn-toggle-webcam" class="webcam-btn" type="button" title="Toggle browser webcam input (C)">
+            <span id="webcam-dot" class="webcam-dot" aria-hidden="true">●</span>
+            <span id="webcam-btn-label">Start Webcam</span>
+            <kbd>C</kbd>
+          </button>
 
-          <div class="sub-controls" id="stdp-params" hidden>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="slider-stdp-lr">Learning Rate η</label>
-                <output id="val-stdp-lr" for="slider-stdp-lr">0.0080</output>
+          <div id="webcam-error" class="inline-error" hidden></div>
+
+          <div id="webcam-live-box" class="webcam-live-box" hidden>
+            <div class="webcam-preview-row">
+              <canvas id="webcam-preview" width="96" height="96" title="Hover a pixel to highlight its target neurons on the disk"></canvas>
+              <div class="webcam-meta">
+                <div id="webcam-meta-grid">16×16 grid</div>
+                <div id="webcam-meta-syn">1,024 input synapses</div>
+                <div class="mono-dim">Hover pixel to inspect receptive field</div>
               </div>
-              <input id="slider-stdp-lr" type="range" min="0" max="1000" step="1" value="602" />
-            </div>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="slider-stdp-tau">Eligibility Trace τ</label>
-                <output id="val-stdp-tau" for="slider-stdp-tau">2.00</output>
-              </div>
-              <input id="slider-stdp-tau" type="range" min="0.2" max="8.0" step="0.05" value="2.0" />
             </div>
           </div>
 
-          <label class="toggle-row" for="toggle-sleep">
-            <span class="toggle-text">
-              <span>Sleep · Prune</span>
-              <kbd>Z</kbd>
-            </span>
-            <input id="toggle-sleep" type="checkbox" class="switch-input" />
-            <span class="switch-track" aria-hidden="true"></span>
-          </label>
-
-          <div class="sub-controls" id="sleep-params" hidden>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="slider-sleep-decay">Decay Rate λ</label>
-                <output id="val-sleep-decay" for="slider-sleep-decay">0.060</output>
-              </div>
-              <input id="slider-sleep-decay" type="range" min="0" max="1000" step="1" value="540" />
+          <div class="slider-field">
+            <div class="slider-head">
+              <label for="slider-wc-gain">Input Gain g<sub>in</sub></label>
+              <output id="val-wc-gain" for="slider-wc-gain">1.80</output>
             </div>
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="slider-sleep-thresh">Prune Threshold θ</label>
-                <output id="val-sleep-thresh" for="slider-sleep-thresh">0.0150</output>
-              </div>
-              <input id="slider-sleep-thresh" type="range" min="0" max="1000" step="1" value="540" />
+            <input id="slider-wc-gain" type="range" min="0" max="6" step="0.05" value="1.8" />
+          </div>
+
+          <div class="control-row">
+            <span class="row-label">Grid</span>
+            <div class="segmented compact-seg" role="group" aria-label="Webcam grid resolution">
+              <button type="button" class="seg-btn" data-wc-grid="8">8</button>
+              <button type="button" class="seg-btn" data-wc-grid="12">12</button>
+              <button type="button" class="seg-btn is-selected" data-wc-grid="16">16</button>
+              <button type="button" class="seg-btn" data-wc-grid="24">24</button>
             </div>
           </div>
 
-          <div class="plasticity-status" id="plasticity-status" hidden>
-            <div class="pruned-note" id="pruned-note"></div>
-            <button id="btn-reset-weights" class="ghost-btn full-width" type="button">
-              Reset Weights to Seed
-            </button>
+          <div class="control-row">
+            <span class="row-label">Signal</span>
+            <div class="segmented compact-seg" role="group" aria-label="Webcam signal mode">
+              <button type="button" class="seg-btn is-selected" data-wc-signal="centered">Contrast</button>
+              <button type="button" class="seg-btn" data-wc-signal="brightness">Luma</button>
+              <button type="button" class="seg-btn" data-wc-signal="motion">Motion</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="row-label">Mapping</span>
+            <div class="segmented compact-seg" role="group" aria-label="Pixel-to-neuron mapping">
+              <button type="button" class="seg-btn is-selected" data-wc-map="0">Retinotopic</button>
+              <button type="button" class="seg-btn" data-wc-map="1">Random</button>
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-head">
+              <label for="slider-wc-k">Neurons / px</label>
+              <output id="val-wc-k" for="slider-wc-k">4</output>
+            </div>
+            <input id="slider-wc-k" type="range" min="1" max="24" step="1" value="4" />
+          </div>
+
+          <div class="checkbox-pair">
+            <label class="inline-check">
+              <input id="toggle-wc-signed" type="checkbox" />
+              <span>Signed (±)</span>
+            </label>
+            <label class="inline-check">
+              <input id="toggle-wc-mirror" type="checkbox" checked />
+              <span>Mirror</span>
+            </label>
           </div>
         </section>
 
+        <!-- Update Engine -->
         <section class="panel-section">
           <div class="section-head">
             <h2>Update Engine</h2>
@@ -193,6 +230,7 @@
           </div>
         </section>
 
+        <!-- State Actions -->
         <section class="panel-section">
           <div class="section-head">
             <h2>State Actions</h2>
@@ -218,9 +256,10 @@
       </aside>
 
       <!-- Center Network Viewport + Core ODE Dock -->
-      <main class="center-stage" aria-label="Network activity canvas">
+      <main class="center-stage" aria-label="Primary network viewport">
         <div class="canvas-stage">
-          <div class="viewport-toolbar" aria-label="Canvas pointer mode">
+          <!-- Circle View Toolbar -->
+          <div class="viewport-toolbar" id="toolbar-circle" aria-label="Circle pointer controls">
             <div class="segmented compact-seg" role="group" aria-label="Click mode">
               <button type="button" class="seg-btn is-selected" data-pointer-mode="inspect" title="Left-click selects neurons; right-click/drag pokes">
                 Inspect
@@ -238,7 +277,48 @@
             </label>
           </div>
 
+          <!-- Heatmap View Toolbar -->
+          <div class="viewport-toolbar" id="toolbar-heatmap" hidden aria-label="Heatmap ordering controls">
+            <label class="toolbar-label">
+              Order
+              <select id="select-heatmap-order" class="compact-select slim-select">
+                <option value="0">Index</option>
+                <option value="1">Spatial X</option>
+                <option value="2">Spatial Y</option>
+                <option value="3">Angle θ</option>
+                <option value="4">Radius r</option>
+                <option value="5">Activity RMS</option>
+              </select>
+            </label>
+            <div class="segmented compact-seg" role="group" aria-label="Heatmap signal">
+              <button type="button" class="seg-btn is-selected" data-hm-sig="phi">φ(x)</button>
+              <button type="button" class="seg-btn" data-hm-sig="x">x</button>
+            </div>
+          </div>
+
+          <!-- Weight Matrix View Toolbar -->
+          <div class="viewport-toolbar" id="toolbar-weights" hidden aria-label="Weight matrix controls">
+            <label class="toolbar-label">
+              Order
+              <select id="select-weights-order" class="compact-select slim-select">
+                <option value="0">Index</option>
+                <option value="1">Spatial X</option>
+                <option value="2">Spatial Y</option>
+                <option value="3">Angle θ</option>
+                <option value="4">Radius r</option>
+                <option value="5">Activity RMS</option>
+              </select>
+            </label>
+            <div class="segmented compact-seg" role="group" aria-label="Weight scaling">
+              <button type="button" class="seg-btn is-selected" data-weight-mode="j">J = gW</button>
+              <button type="button" class="seg-btn" data-weight-mode="w">Raw W</button>
+            </div>
+            <span id="weight-stats-inline" class="mono-dim"></span>
+          </div>
+
           <canvas id="network-canvas" aria-label="Circular recurrent neural network activity disk"></canvas>
+          <canvas id="heatmap-canvas" hidden aria-label="Neurons by time activity heatmap"></canvas>
+          <canvas id="weights-canvas" hidden aria-label="Synaptic weight matrix inspector"></canvas>
         </div>
 
         <!-- Core ODE Sliders Dock (g, tau, sigma) -->
@@ -296,14 +376,14 @@
           <div class="telemetry-metrics" id="telemetry-metrics">
             t=0.0 · RMS=0.000 · μ=+0.000 · |dx/dt|=0.000
           </div>
-          <div class="interaction-hint">
+          <div class="interaction-hint" id="interaction-hint">
             L: Inspect · Shift: Compare · R: Poke
           </div>
         </footer>
       </main>
 
       <!-- Right Inspector Panel -->
-      <aside class="side-panel right-panel" id="right-panel" aria-label="Oscilloscope and neuron telemetry">
+      <aside class="side-panel right-panel" id="right-panel" aria-label="Oscilloscope, neuron telemetry, and audio readout">
         <section class="panel-section">
           <div class="section-head">
             <h2>Live Activity Trace</h2>
@@ -344,7 +424,7 @@
           </div>
 
           <div id="neuron-empty" class="empty-inspector">
-            <p>Click any neuron on the disk to inspect its trace and synaptic degree. Hold <kbd>Shift</kbd> to compare up to 4 neurons.</p>
+            <p>Click any neuron on the disk, heatmap, or weight matrix to inspect its trace and attach an audio threshold probe. Hold <kbd>Shift</kbd> to compare up to 4.</p>
             <button id="btn-pin-random" class="ghost-btn" type="button">Pin Random Neuron</button>
           </div>
 
@@ -385,6 +465,72 @@
           </div>
         </section>
 
+        <!-- Per-Neuron Audio Readout -->
+        <section class="panel-section" id="audio-section">
+          <div class="section-head">
+            <h2>Audio Threshold Readout</h2>
+            <span class="rule"></span>
+          </div>
+
+          <div id="audio-empty" class="mono-dim">
+            Select a neuron above to attach an electrophysiology-style audio threshold trigger.
+          </div>
+
+          <div id="audio-controls" class="audio-card" hidden>
+            <div class="audio-head-row">
+              <label class="inline-check">
+                <input id="toggle-probe-enabled" type="checkbox" />
+                <span id="audio-probe-label">Probe Neuron #0</span>
+              </label>
+              <button id="btn-test-probe" class="mini-btn" type="button" title="Audition current voice">
+                Test ♪
+              </button>
+            </div>
+
+            <div id="audio-probe-fields" class="audio-fields" hidden>
+              <div class="control-row">
+                <span class="row-label">Voice</span>
+                <div class="segmented compact-seg" role="group" aria-label="Synthesizer voice">
+                  <button type="button" class="seg-btn is-selected" data-sound="click">Click</button>
+                  <button type="button" class="seg-btn" data-sound="tone">Tone</button>
+                  <button type="button" class="seg-btn" data-sound="ping">Ping</button>
+                  <button type="button" class="seg-btn" data-sound="pop">Pop</button>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <span class="row-label">Crossing</span>
+                <div class="segmented compact-seg" role="group" aria-label="Trigger direction">
+                  <button type="button" class="seg-btn is-selected" data-dir="rising">↑ Rise</button>
+                  <button type="button" class="seg-btn" data-dir="falling">↓ Fall</button>
+                  <button type="button" class="seg-btn" data-dir="both">↕ Both</button>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="slider-probe-thresh">Threshold</label>
+                  <output id="val-probe-thresh" for="slider-probe-thresh">+0.55</output>
+                </div>
+                <input id="slider-probe-thresh" type="range" min="-1.0" max="1.0" step="0.02" value="0.55" />
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="slider-probe-freq">Pitch</label>
+                  <output id="val-probe-freq" for="slider-probe-freq">440 Hz · A4</output>
+                </div>
+                <input id="slider-probe-freq" type="range" min="110" max="1200" step="1" value="440" />
+              </div>
+            </div>
+          </div>
+
+          <div class="active-probes-bar" id="active-probes-bar" hidden>
+            <span id="active-probes-count" class="mono-dim">0 active probes</span>
+            <button id="btn-clear-probes" class="mini-link-btn" type="button">Clear all ♪</button>
+          </div>
+        </section>
+
         <section class="panel-section equation-panel">
           <div class="section-head">
             <h2>Governing Equation</h2>
@@ -400,22 +546,14 @@
     </div>
 
     <!-- ── New Network Modal ─────────────────────────────────────────────── -->
-    <div id="modal-backdrop" class="modal-backdrop" hidden>
-      <div
-        id="new-network-modal"
-        class="modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-      >
+    <div id="modal-new-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
         <header class="modal-header">
           <div>
-            <h2 id="modal-title">New Network</h2>
+            <h2 id="modal-new-title">New Network</h2>
             <p class="modal-subtitle">Continuous-time rate RNN · Vogel golden-angle disk</p>
           </div>
-          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close modal">
-            ✕
-          </button>
+          <button id="btn-close-new" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </header>
 
         <div class="preset-strip" id="preset-strip" role="group" aria-label="Network presets"></div>
@@ -500,11 +638,91 @@
         </div>
 
         <footer class="modal-footer">
-          <button id="btn-cancel-modal" class="ghost-btn" type="button">Cancel</button>
+          <button id="btn-cancel-new" class="ghost-btn" type="button">Cancel</button>
           <button id="btn-create-network" class="primary-btn" type="submit" form="new-network-form">
             Launch Network
           </button>
         </footer>
+      </div>
+    </div>
+
+    <!-- ── Save / Load Modal ─────────────────────────────────────────────── -->
+    <div id="modal-storage-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-narrow" role="dialog" aria-modal="true" aria-labelledby="modal-storage-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-storage-title">Save &amp; Load Networks</h2>
+            <p class="modal-subtitle">Stored locally in your browser · JSON snapshots keep seed-reconstructed weights tiny</p>
+          </div>
+          <button id="btn-close-storage" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="storage-body">
+          <div class="storage-actions-row">
+            <button id="btn-save-browser" class="primary-btn" type="button">Save Current to Browser</button>
+            <button id="btn-export-json" class="ghost-btn" type="button">Download JSON</button>
+            <label class="ghost-btn upload-label">
+              Import JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <div id="storage-feedback" class="storage-feedback" hidden></div>
+          <div id="saved-list" class="saved-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Equations & Math Modal ────────────────────────────────────────── -->
+    <div id="modal-math-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-narrow" role="dialog" aria-modal="true" aria-labelledby="modal-math-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-math-title">Equations &amp; Model Reference</h2>
+            <p class="modal-subtitle">Live-annotated Sompolinsky-Crisanti-Sommers continuous-time rate RNN</p>
+          </div>
+          <button id="btn-close-math" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="math-body">
+          <div class="math-block">
+            <h3>1. Membrane Dynamics</h3>
+            <div class="math-formula">
+              τ · dx<sub>i</sub>/dt = −x<sub>i</sub> + g ∑<sub>j=1..N</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + I<sub>i</sub>(t) + σ√τ ξ<sub>i</sub>(t)
+            </div>
+            <p>
+              Each neuron integrates leak (−x<sub>i</sub>), recurrent drive from the network, external input I<sub>i</sub>(t) (from spatial pokes or downsampled webcam projection), and additive Gaussian white noise ξ<sub>i</sub>(t).
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>2. Connectivity &amp; Chaos Transition</h3>
+            <div class="math-formula">
+              W<sub>ij</sub> ~ N(0, 1 / (p(N − 1))) with probability p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0
+            </div>
+            <p>
+              Normalizing variance by p(N − 1) places the bulk eigenvalue disk of W at radius ≈ 1 across any network size N and sparsity. For φ(x) = tanh(x), the network decays to a silent fixed point when <strong>g &lt; 1</strong> and transitions to sustained chaos for <strong>g &gt; 1</strong>.
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>3. Numerical Integration &amp; Layout</h3>
+            <p>
+              Integrates in Rust/WebAssembly (compiled with SIMD128) using either 4th-order Runge–Kutta (<strong>RK4</strong>) or forward <strong>Euler</strong>, switching automatically between row-major Dense matrices and Compressed Sparse Row (<strong>CSR</strong>) storage when sparsity ≥ 45%. Neurons sit inside the unit disk via Vogel's golden-angle spiral.
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>4. Keyboard Shortcuts</h3>
+            <div class="hotkey-grid">
+              <span><kbd>1</kbd> <kbd>H</kbd> <kbd>W</kbd> Circle / Heatmap / Weights</span>
+              <span><kbd>Space</kbd> Play / Pause · <kbd>S</kbd> Single step</span>
+              <span><kbd>C</kbd> Toggle webcam · <kbd>M</kbd> Mute audio</span>
+              <span><kbd>[</kbd> <kbd>]</kbd> <kbd>Tab</kbd> Toggle side panels</span>
+              <span><kbd>N</kbd> New network · <kbd>Ctrl+S</kbd> Save</span>
+              <span><kbd>E</kbd> Equations · <kbd>Esc</kbd> Close modal</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

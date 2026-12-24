@@ -26,6 +26,7 @@
       <a href="#audio">Audio</a>
       <a href="#build">Build</a>
       <a href="https://github.com/jbmelander/rnn-observatory">GitHub</a>
+      <a class="nav-launch" href="./app/">Launch →</a>
     </div>
   </div>
 </nav>
@@ -34,7 +35,7 @@
   <!-- ── hero ──────────────────────────────────────────────────────────── -->
   <section class="hero">
     <div>
-      <p class="eyebrow">Rust · Desktop Simulator</p>
+      <p class="eyebrow">Rust · WebAssembly &amp; Desktop Simulator</p>
       <h1>RNN Observatory</h1>
       <p class="hero-lede">
         An interactive observatory for exploring continuous-time random recurrent neural networks in real time—with spatial perturbation, rate-based STDP and sleep pruning, live webcam projection, and electrophysiology-style audio readout.
@@ -45,12 +46,18 @@
       </div>
 
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/jbmelander/rnn-observatory">View Source on GitHub</a>
-        <button class="cmd-copy" id="copy-cmd" type="button" title="Copy run command">
-          <span class="prompt">$</span>
-          <span>cargo run --release</span>
-          <span class="copied-tag" aria-live="polite"></span>
-        </button>
+        <a class="btn btn-launch" href="./app/">
+          <span class="launch-label">LAUNCH</span>
+          <span class="launch-meta">Open Web Observatory →</span>
+        </a>
+        <div class="hero-secondary-actions">
+          <a class="btn" href="https://github.com/jbmelander/rnn-observatory">View Source on GitHub</a>
+          <button class="cmd-copy" id="copy-cmd" type="button" title="Copy run command">
+            <span class="prompt">$</span>
+            <span>cargo run --release</span>
+            <span class="copied-tag" aria-live="polite"></span>
+          </button>
+        </div>
       </div>
     </div>
 
