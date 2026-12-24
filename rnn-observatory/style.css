@@ -14,12 +14,12 @@
 }
 
 :root {
-  --bg: #090c11;
-  --surface: #0f141d;
-  --surface-elevated: #151c28;
-  --surface-hover: #1b2434;
-  --border: rgba(232, 237, 244, 0.085);
-  --border-strong: rgba(232, 237, 244, 0.16);
+  --bg: #000000;
+  --surface: #0a0a0d;
+  --surface-elevated: #121217;
+  --surface-hover: #1a1a22;
+  --border: rgba(232, 237, 244, 0.1);
+  --border-strong: rgba(232, 237, 244, 0.18);
   --ink: #e8edf4;
   --ink-secondary: #98a6bc;
   --ink-muted: #64738b;
@@ -42,7 +42,7 @@ html {
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 640px at 72% -10%, rgba(28, 52, 68, 0.24), transparent 62%), var(--bg);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--serif);
   font-weight: 350;
@@ -71,7 +71,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(9, 12, 17, 0.84);
+  background: rgba(0, 0, 0, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);

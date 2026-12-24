@@ -31,11 +31,12 @@
     ];
   }
 
-  const C_NEG_HI = [76, 232, 224];
-  const C_NEG_MID = [24, 134, 152];
-  const C_NEUTRAL = [30, 38, 52];
-  const C_POS_MID = [198, 118, 42];
-  const C_POS_HI = [255, 208, 108];
+  // Exact linear Green (-1) <-> Black (0) <-> Purple (+1) colormap matching theme.ts
+  const C_NEG_HI = [32, 212, 96];
+  const C_NEG_MID = [16, 106, 48];
+  const C_NEUTRAL = [0, 0, 0];
+  const C_POS_MID = [103, 46, 128];
+  const C_POS_HI = [206, 92, 255];
 
   function sampleColormap(v) {
     const x = Math.max(-1, Math.min(1, v));
@@ -259,7 +260,7 @@
     // Disk background + subtle ticks
     ctx.beginPath();
     ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
-    ctx.fillStyle = "#0b0f17";
+    ctx.fillStyle = "#000000";
     ctx.fill();
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = "#334258";
