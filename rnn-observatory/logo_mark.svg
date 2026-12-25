@@ -1,49 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <circle cx="256.0" cy="256.0" r="224.0" fill="#0D121B"/>
-<g fill="none" opacity="0.42" stroke-linecap="round"><path d="M 112.6 215.7 A 147.8 147.8 0 0 1 385.9 184.3" stroke="#44D4D0" stroke-width="4.03"/><path d="M 399.4 296.3 A 147.8 147.8 0 0 1 126.1 327.7" stroke="#EEA244" stroke-width="4.03"/><circle cx="256.0" cy="256.0" r="98.6" stroke="#384860" stroke-width="2.24" stroke-dasharray="9.0 11.2"/></g>
-<circle cx="256.0" cy="256.0" r="206.1" fill="none" stroke="#384860" stroke-width="5.38"/>
-<circle cx="256.0" cy="256.0" r="206.1" fill="none" stroke="#44D4D0" stroke-width="5.38" stroke-dasharray="324.8 322.6" stroke-dashoffset="80.6" opacity="0.65"/>
-<line x1="462.1" y1="256.0" x2="480.0" y2="256.0" stroke="#44D4D0" stroke-width="5.38" stroke-linecap="round"/>
-<line x1="256.0" y1="462.1" x2="256.0" y2="480.0" stroke="#EEA244" stroke-width="5.38" stroke-linecap="round"/>
-<line x1="49.9" y1="256.0" x2="32.0" y2="256.0" stroke="#44D4D0" stroke-width="5.38" stroke-linecap="round"/>
-<line x1="256.0" y1="49.9" x2="256.0" y2="32.0" stroke="#EEA244" stroke-width="5.38" stroke-linecap="round"/>
-<g stroke="#384860" stroke-width="2.69" opacity="0.55">
-<line x1="282.1" y1="256.0" x2="222.7" y2="286.5"/>
-<line x1="282.1" y1="256.0" x2="261.1" y2="197.9"/>
-<line x1="282.1" y1="256.0" x2="298.0" y2="310.8"/>
-<line x1="282.1" y1="256.0" x2="329.0" y2="209.6"/>
-<line x1="282.1" y1="256.0" x2="357.0" y2="292.9"/>
-</g>
-<circle cx="282.1" cy="256.0" r="36.5" fill="#f9c765" opacity="0.22"/>
-<circle cx="282.1" cy="256.0" r="19.7" fill="#f9c765"/>
-<circle cx="222.7" cy="286.5" r="27.9" fill="#3fd0ce" opacity="0.22"/>
-<circle cx="222.7" cy="286.5" r="15.1" fill="#3fd0ce"/>
-<circle cx="261.1" cy="197.9" r="27.7" fill="#df9d47" opacity="0.22"/>
-<circle cx="261.1" cy="197.9" r="14.9" fill="#df9d47"/>
-<circle cx="298.0" cy="310.8" r="14.8" fill="#27a3ad"/>
-<circle cx="179.0" cy="242.4" r="27.1" fill="#edb558" opacity="0.22"/>
-<circle cx="179.0" cy="242.4" r="14.7" fill="#edb558"/>
-<circle cx="329.0" cy="209.6" r="26.9" fill="#43d8d4" opacity="0.22"/>
-<circle cx="329.0" cy="209.6" r="14.5" fill="#43d8d4"/>
-<circle cx="231.6" cy="346.8" r="14.4" fill="#cb7f30"/>
-<circle cx="209.5" cy="166.4" r="14.2" fill="#188294"/>
-<circle cx="357.0" cy="292.9" r="26.1" fill="#f3be5e" opacity="0.22"/>
-<circle cx="357.0" cy="292.9" r="14.1" fill="#f3be5e"/>
-<circle cx="150.9" cy="299.4" r="25.8" fill="#39c4c6" opacity="0.22"/>
-<circle cx="150.9" cy="299.4" r="14.0" fill="#39c4c6"/>
-<circle cx="306.6" cy="147.8" r="13.8" fill="#da9641"/>
-<circle cx="293.4" cy="375.3" r="25.3" fill="#30b5ba" opacity="0.22"/>
-<circle cx="293.4" cy="375.3" r="13.7" fill="#30b5ba"/>
-<circle cx="143.2" cy="190.6" r="25.0" fill="#e8ac51" opacity="0.22"/>
-<circle cx="143.2" cy="190.6" r="13.5" fill="#e8ac51"/>
-<circle cx="388.3" cy="226.9" r="24.8" fill="#46ded8" opacity="0.22"/>
-<circle cx="388.3" cy="226.9" r="13.4" fill="#46ded8"/>
-<circle cx="175.2" cy="370.9" r="13.3" fill="#d38b39"/>
-<circle cx="237.3" cy="112.0" r="13.1" fill="#2095a3"/>
-<circle cx="370.5" cy="352.5" r="24.0" fill="#efb659" opacity="0.22"/>
-<circle cx="370.5" cy="352.5" r="13.0" fill="#efb659"/>
-<circle cx="101.9" cy="262.4" r="23.7" fill="#35bcc0" opacity="0.22"/>
-<circle cx="101.9" cy="262.4" r="12.8" fill="#35bcc0"/>
-<circle cx="368.4" cy="144.1" r="12.7" fill="#bf722a"/>
-<circle cx="282.1" cy="256.0" r="30.2" fill="none" stroke="#F5C262" stroke-width="4.03"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="28" fill="#000000" stroke="#f0f0f3" stroke-width="2"/>
+  <circle cx="32" cy="32" r="2.8" fill="#f0f0f3"/>
+  <circle cx="24.5" cy="24.5" r="2.6" fill="#a1a1aa"/>
+  <circle cx="42.5" cy="25.5" r="2.8" fill="#f0f0f3"/>
+  <circle cx="23.5" cy="40.5" r="2.4" fill="#52525b"/>
+  <circle cx="41.5" cy="41.5" r="2.6" fill="#a1a1aa"/>
+  <circle cx="32.5" cy="18.0" r="2.2" fill="#52525b"/>
+  <circle cx="19.0" cy="32.0" r="2.4" fill="#f0f0f3"/>
 </svg>
