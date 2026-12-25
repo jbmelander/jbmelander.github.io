@@ -227,7 +227,6 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       background: #000000;
-      cursor: crosshair;
       overflow: hidden;
     }
 
@@ -411,11 +410,11 @@
       </div>
 
       <figure class="specimen-box" style="margin: 0;">
-        <div class="specimen-stage" title="Click or drag to perturb the preview network">
-          <canvas id="hero-rnn" aria-label="Live preview of a chaotic random recurrent neural network"></canvas>
+        <div class="specimen-stage">
+          <img id="hero-rnn" src="rnn_specimen.svg" width="1000" height="1000" alt="A recurrent neural network of 2,200 neurons arranged on a disk, showing a two-armed spiral wave of activity in green and purple" />
         </div>
         <figcaption class="specimen-footer">
-          <span id="specimen-status">N=180 · G=1.45 · click to poke</span>
+          <span id="specimen-status">N=2200 · spiral wave</span>
           <span class="scale-legend">
             <span>−1</span>
             <span class="scale-bar" aria-hidden="true"></span>
@@ -480,207 +479,5 @@
     </section>
   </main>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById("hero-rnn");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      const N = 180;
-      const G = 1.45;
-      const ALPHA = 0.22;
-      const P = 0.5;
-      const STD = G / Math.sqrt(P * (N - 1));
-
-      // Deterministic PRNG (Mulberry32) + Box-Muller Gaussian
-      let seed = 133742;
-      function rand() {
-        seed |= 0;
-        seed = (seed + 0x6d2b79f5) | 0;
-        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      }
-      function randn() {
-        const u1 = Math.max(1e-7, rand());
-        const u2 = rand();
-        return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-      }
-
-      // Vogel golden-angle disk layout
-      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-      const xs = new Float32Array(N);
-      const ys = new Float32Array(N);
-      for (let i = 0; i < N; i++) {
-        const r = Math.sqrt((i + 0.5) / N) * 0.94;
-        const th = i * goldenAngle;
-        xs[i] = r * Math.cos(th);
-        ys[i] = r * Math.sin(th);
-      }
-
-      // Sparse random Gaussian recurrent matrix W
-      const W = new Float32Array(N * N);
-      for (let i = 0; i < N; i++) {
-        for (let j = 0; j < N; j++) {
-          if (i !== j && rand() < P) {
-            W[i * N + j] = randn() * STD;
-          }
-        }
-      }
-
-      const h = new Float32Array(N);
-      const next = new Float32Array(N);
-      for (let i = 0; i < N; i++) h[i] = Math.tanh(randn());
-
-      function step() {
-        for (let i = 0; i < N; i++) {
-          let sum = 0;
-          const row = i * N;
-          for (let j = 0; j < N; j++) sum += W[row + j] * h[j];
-          next[i] = (1 - ALPHA) * h[i] + ALPHA * Math.tanh(sum);
-        }
-        h.set(next);
-      }
-
-      // Warm up into the chaotic attractor
-      for (let k = 0; k < 45; k++) step();
-
-      // Nonlinear Green (-1) -> Black (0) -> Purple (+1) LUT, intensity = |v|^2.5
-      const lut = new Array(256);
-      for (let i = 0; i < 256; i++) {
-        const v = (i / 255) * 2 - 1;
-        const t = Math.pow(Math.abs(v), 2.5);
-        if (v < 0) {
-          lut[i] = `rgb(${Math.round(32 * t)},${Math.round(212 * t)},${Math.round(96 * t)})`;
-        } else {
-          lut[i] = `rgb(${Math.round(206 * t)},${Math.round(92 * t)},${Math.round(255 * t)})`;
-        }
-      }
-
-      const ripples = [];
-      let width = 1;
-      let height = 1;
-      let dpr = 1;
-
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = rect.width;
-        height = rect.height;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-
-      function pokeAt(clientX, clientY, sign) {
-        const rect = canvas.getBoundingClientRect();
-        const cx = width * 0.5;
-        const cy = height * 0.5;
-        const diskR = Math.min(width, height) * 0.44;
-        const nx = (clientX - rect.left - cx) / diskR;
-        const ny = (clientY - rect.top - cy) / diskR;
-        if (nx * nx + ny * ny > 1.05) return;
-        const target = 0.75 * sign;
-        const r = 0.24;
-        const r2 = r * r;
-        let bestIdx = -1;
-        let bestD2 = Infinity;
-        for (let i = 0; i < N; i++) {
-          const dx = xs[i] - nx;
-          const dy = ys[i] - ny;
-          const d2 = dx * dx + dy * dy;
-          if (d2 <= r2 * 4) {
-            const w = Math.exp(-d2 / (2 * r2));
-            h[i] = Math.max(-1, Math.min(1, h[i] * (1 - w) + target * w));
-            if (d2 < bestD2) {
-              bestD2 = d2;
-              bestIdx = i;
-            }
-          }
-        }
-        if (bestIdx >= 0) h[bestIdx] = target;
-        ripples.push({ nx, ny, t: performance.now(), pos: sign > 0 });
-      }
-
-      let dragging = false;
-      canvas.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        pokeAt(e.clientX, e.clientY, e.button === 2 || e.shiftKey ? -1 : 1);
-      });
-      canvas.addEventListener("pointermove", (e) => {
-        if (dragging) pokeAt(e.clientX, e.clientY, e.shiftKey ? -1 : 1);
-      });
-      window.addEventListener("pointerup", () => {
-        dragging = false;
-      });
-      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-
-      function draw(now) {
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, width, height);
-
-        const cx = width * 0.5;
-        const cy = height * 0.5;
-        const diskR = Math.min(width, height) * 0.44;
-        const nodeR = Math.max(2.4, (0.56 * diskR) / Math.sqrt(N));
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        for (let i = 0; i < N; i++) {
-          const idx = Math.max(0, Math.min(255, Math.round((h[i] * 0.5 + 0.5) * 255)));
-          ctx.fillStyle = lut[idx];
-          ctx.beginPath();
-          ctx.arc(cx + xs[i] * diskR, cy + ys[i] * diskR, nodeR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          const age = (now - rp.t) / 520;
-          if (age >= 1) {
-            ripples.splice(i, 1);
-            continue;
-          }
-          const a = (1 - age) * 0.7;
-          ctx.beginPath();
-          ctx.arc(cx + rp.nx * diskR, cy + rp.ny * diskR, 10 + age * diskR * 0.25, 0, Math.PI * 2);
-          ctx.strokeStyle = rp.pos
-            ? `rgba(206, 92, 255, ${a.toFixed(3)})`
-            : `rgba(32, 212, 96, ${a.toFixed(3)})`;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
-
-      resize();
-      new ResizeObserver(resize).observe(canvas);
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduceMotion) {
-        draw(performance.now());
-        return;
-      }
-
-      let lastStep = performance.now();
-      function loop(now) {
-        if (now - lastStep >= 33) {
-          step();
-          lastStep = now;
-        }
-        draw(now);
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-  </script>
 </body>
 </html>
