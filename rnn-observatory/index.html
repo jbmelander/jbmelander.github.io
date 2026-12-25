@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="./assets/index-NOGF0_M_.js"></script>
+  <script type="module" crossorigin src="./assets/index-DeM0BNey.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CHObRxu9.css">
 </head>
 <body>
@@ -342,9 +342,9 @@
             <div class="slider-field">
               <div class="slider-head">
                 <label for="slider-alpha" title="Leaky blend rate α ∈ (0, 1]: h ← (1−α)h + α·φ(Wh + I)">Alpha (α · blend)</label>
-                <output id="val-alpha" for="slider-alpha">0.050</output>
+                <output id="val-alpha" for="slider-alpha">0.500</output>
               </div>
-              <input id="slider-alpha" type="range" min="0" max="1000" step="1" value="350" />
+              <input id="slider-alpha" type="range" min="0" max="1000" step="1" value="850" />
             </div>
 
             <div class="slider-field">
@@ -424,7 +424,7 @@
           <!-- Live Equation & Engine Meta -->
           <section class="panel-section">
             <div class="equation-card" id="equation-card">
-              h<sub>i</sub> ← (1−<span class="eq-tau" id="eq-alpha">0.050</span>)h<sub>i</sub> + α·φ(ΣW<sub>ij</sub>h<sub>j</sub> + I<sub>i</sub> + <span class="eq-sigma" id="eq-sigma">0.00</span>ξ<sub>i</sub>)<br />
+              h<sub>i</sub> ← (1−<span class="eq-tau" id="eq-alpha">0.500</span>)h<sub>i</sub> + α·φ(ΣW<sub>ij</sub>h<sub>j</sub> + I<sub>i</sub> + <span class="eq-sigma" id="eq-sigma">0.00</span>ξ<sub>i</sub>)<br />
               W<sub>ij</sub> ~ 𝒩(0, <span class="eq-g" id="eq-g">1.80</span>² / p(N−1)), &nbsp;ρ(W) ≈ G
             </div>
             <div class="engine-footnote-row">
@@ -701,6 +701,14 @@
 
         <div class="modal-body">
           <form id="new-network-form" class="modal-form">
+            <div class="form-row">
+              <label for="draft-name">Name</label>
+              <div class="input-with-btn">
+                <input id="draft-name" type="text" maxlength="32" value="Kepler" required />
+                <button id="btn-rand-name" class="ghost-btn" type="button">Random</button>
+              </div>
+            </div>
+
             <div class="slider-field">
               <div class="slider-head">
                 <label for="draft-n">Neurons (N)</label>
@@ -728,22 +736,14 @@
             <div class="slider-field">
               <div class="slider-head">
                 <label for="draft-alpha">Alpha (α · leaky blend)</label>
-                <output id="val-draft-alpha" for="draft-alpha">0.050</output>
+                <output id="val-draft-alpha" for="draft-alpha">0.500</output>
               </div>
-              <input id="draft-alpha" type="range" min="0" max="1000" step="1" value="350" />
+              <input id="draft-alpha" type="range" min="0" max="1000" step="1" value="850" />
             </div>
 
             <details class="advanced-disclosure">
-              <summary>More options (Name, Noise, Activation, Seed)</summary>
+              <summary>More options (Noise, Activation, Seed)</summary>
               <div class="advanced-fields">
-                <div class="form-row">
-                  <label for="draft-name">Name</label>
-                  <div class="input-with-btn">
-                    <input id="draft-name" type="text" maxlength="32" value="Kepler" required />
-                    <button id="btn-rand-name" class="ghost-btn" type="button">Random</button>
-                  </div>
-                </div>
-
                 <div class="slider-field">
                   <div class="slider-head">
                     <label for="draft-noise">Input Noise (σ)</label>
