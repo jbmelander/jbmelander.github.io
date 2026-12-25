@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-D3pBwnDV.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CaD9QO5h.css">
+  <script type="module" crossorigin src="./assets/index-CqCk8Jeo.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-OWssdQmh.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -209,7 +209,7 @@
               <span class="row-label">Activation φ</span>
               <div class="segmented compact-seg" role="group" aria-label="Activation nonlinearity">
                 <button type="button" class="seg-btn is-selected" data-nonlin="0">tanh</button>
-                <button type="button" class="seg-btn" data-nonlin="1" title="Logistic sigmoid σ(u) = 1 / (1 + e⁻ᵘ) ∈ (0, 1)">sigmoid</button>
+                <button type="button" class="seg-btn" data-nonlin="1">ReLU</button>
                 <button type="button" class="seg-btn" data-nonlin="2">2σ−1</button>
               </div>
             </div>
@@ -561,6 +561,16 @@
               </div>
               <div class="extent-presets" id="extent-presets" role="group" aria-label="Trace window presets"></div>
             </div>
+
+            <div class="control-row yrange-row" id="trace-yrange-row" hidden>
+              <span class="row-label">Y-axis</span>
+              <div class="yrange-inputs">
+                <input id="input-y-min" class="yrange-input" type="number" step="any" value="-1" aria-label="Y-axis minimum" title="Y-axis minimum" />
+                <span class="mono-dim">to</span>
+                <input id="input-y-max" class="yrange-input" type="number" step="any" value="10" aria-label="Y-axis maximum" title="Y-axis maximum" />
+                <button id="btn-y-auto" class="mini-btn yrange-auto-btn" type="button" aria-pressed="false" title="Auto-scale Y-axis to visible trace">Auto</button>
+              </div>
+            </div>
           </section>
 
           <!-- Audio Readout -->
@@ -750,7 +760,7 @@
                   <label for="draft-nonlin">Activation φ(u)</label>
                   <select id="draft-nonlin" class="compact-select">
                     <option value="0">tanh(u)</option>
-                    <option value="1">sigmoid(u)</option>
+                    <option value="1">ReLU(u)</option>
                     <option value="2">2·σ(u) − 1</option>
                   </select>
                 </div>
