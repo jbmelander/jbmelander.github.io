@@ -262,7 +262,7 @@
       width: 56px;
       height: 5px;
       border: 1px solid var(--border-strong);
-      background: linear-gradient(90deg, var(--green) 0%, #000000 50%, var(--purple) 100%);
+      background: linear-gradient(90deg, rgb(32,212,96) 0%, rgb(16,103,47) 12.5%, rgb(6,37,17) 25%, rgb(1,4,2) 37.5%, #000000 50%, rgb(4,2,5) 62.5%, rgb(36,16,45) 75%, rgb(100,45,124) 87.5%, rgb(206,92,255) 100%);
     }
 
     /* ── Feature Columns (Flat 1px Hairline Split) ───────────────────────── */
@@ -546,15 +546,14 @@
       // Warm up into the chaotic attractor
       for (let k = 0; k < 45; k++) step();
 
-      // Exact linear Green (-1) -> Black (0) -> Purple (+1) LUT
+      // Nonlinear Green (-1) -> Black (0) -> Purple (+1) LUT, intensity = |v|^2.5
       const lut = new Array(256);
       for (let i = 0; i < 256; i++) {
         const v = (i / 255) * 2 - 1;
+        const t = Math.pow(Math.abs(v), 2.5);
         if (v < 0) {
-          const t = -v;
           lut[i] = `rgb(${Math.round(32 * t)},${Math.round(212 * t)},${Math.round(96 * t)})`;
         } else {
-          const t = v;
           lut[i] = `rgb(${Math.round(206 * t)},${Math.round(92 * t)},${Math.round(255 * t)})`;
         }
       }
