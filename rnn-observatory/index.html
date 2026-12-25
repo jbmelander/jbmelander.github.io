@@ -15,8 +15,8 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="./assets/index-iIaSCTSr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BJJ1cMVS.css">
+  <script type="module" crossorigin src="./assets/index-NOGF0_M_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CHObRxu9.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -150,7 +150,6 @@
     <main class="stage-viewport" id="stage-viewport" aria-label="Primary network viewport">
       <!-- Floating View Toolbar (only shown for Heatmap or Weights views) -->
       <div class="view-floating-bar" id="toolbar-heatmap" hidden aria-label="Heatmap controls">
-        <button type="button" class="mini-btn back-circle-btn" data-view="circle">← Circle</button>
         <label class="toolbar-label">
           Order
           <select id="select-heatmap-order" class="compact-select slim-select">
@@ -191,72 +190,108 @@
         <canvas id="weights-canvas" hidden aria-label="Synaptic weight matrix inspector"></canvas>
       </div>
 
-      <!-- ── Primary Floating Interaction Dock: Inspect · Poke · Listen ──── -->
+      <!-- ── Primary Floating Interaction Dock: Inspect · Poke · Listen + Circle · Heatmap ──── -->
       <div class="bottom-chrome" id="bottom-chrome">
-        <div class="action-dock" role="toolbar" aria-label="Primary interaction mode">
-          <button
-            id="mode-inspect"
-            type="button"
-            class="dock-mode-btn is-selected"
-            data-interaction-mode="inspect"
-            aria-pressed="true"
-            title="Click or tap any neuron to view its live trace and stats"
-          >
-            <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="1.5 9.5 4.5 9.5 6.2 4.5 9.2 12 11.2 7.5 14.5 7.5" />
-            </svg>
-            <span>Inspect</span>
-            <span id="badge-pins" class="dock-badge" hidden>0</span>
-          </button>
+        <div class="dock-row">
+          <div class="action-dock" role="toolbar" aria-label="Primary interaction mode">
+            <button
+              id="mode-inspect"
+              type="button"
+              class="dock-mode-btn is-selected"
+              data-interaction-mode="inspect"
+              aria-pressed="true"
+              title="Click or tap any neuron to view its live trace and stats"
+            >
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1.5 9.5 4.5 9.5 6.2 4.5 9.2 12 11.2 7.5 14.5 7.5" />
+              </svg>
+              <span>Inspect</span>
+              <span id="badge-pins" class="dock-badge" hidden>0</span>
+            </button>
 
-          <button
-            id="mode-poke"
-            type="button"
-            class="dock-mode-btn"
-            data-interaction-mode="poke"
-            aria-pressed="false"
-            title="Click, tap, or drag anywhere on the network to inject a wave of activity"
-          >
-            <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-              <circle cx="8" cy="8" r="2.2" />
-              <circle cx="8" cy="8" r="5.8" stroke-dasharray="2.4 2.4" />
-            </svg>
-            <span>Poke</span>
-          </button>
+            <button
+              id="mode-poke"
+              type="button"
+              class="dock-mode-btn"
+              data-interaction-mode="poke"
+              aria-pressed="false"
+              title="Click, tap, or drag anywhere on the network to inject a wave of activity"
+            >
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="2.2" />
+                <circle cx="8" cy="8" r="5.8" stroke-dasharray="2.4 2.4" />
+              </svg>
+              <span>Poke</span>
+            </button>
 
-          <div id="poke-polarity-pill" class="polarity-pill" role="group" aria-label="Poke polarity" hidden>
-            <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory pulse (+)">+</button>
-            <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory pulse (−)">−</button>
+            <div id="poke-polarity-pill" class="polarity-pill" role="group" aria-label="Poke polarity" hidden>
+              <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory pulse (+)">+</button>
+              <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory pulse (−)">−</button>
+            </div>
+
+            <button
+              id="mode-listen"
+              type="button"
+              class="dock-mode-btn"
+              data-interaction-mode="listen"
+              aria-pressed="false"
+              title="Click or tap any neuron to hear it fire in real time"
+            >
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 6.2v3.6h2.6l3.4 2.7V3.5L5.1 6.2H2.5z" />
+                <path d="M11.2 5.4a3.6 3.6 0 0 1 0 5.2" />
+                <path d="M13.2 3.7a6 6 0 0 1 0 8.6" />
+              </svg>
+              <span>Listen</span>
+              <span id="badge-probes" class="dock-badge dock-badge-teal" hidden>0</span>
+            </button>
+
+            <button
+              id="btn-mute"
+              class="dock-icon-btn"
+              type="button"
+              title="Mute / unmute audio readout (M)"
+              aria-label="Mute or unmute audio"
+              aria-pressed="false"
+              hidden
+            >
+              ♪
+            </button>
           </div>
 
-          <button
-            id="mode-listen"
-            type="button"
-            class="dock-mode-btn"
-            data-interaction-mode="listen"
-            aria-pressed="false"
-            title="Click or tap any neuron to hear it fire in real time"
-          >
-            <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2.5 6.2v3.6h2.6l3.4 2.7V3.5L5.1 6.2H2.5z" />
-              <path d="M11.2 5.4a3.6 3.6 0 0 1 0 5.2" />
-              <path d="M13.2 3.7a6 6 0 0 1 0 8.6" />
-            </svg>
-            <span>Listen</span>
-            <span id="badge-probes" class="dock-badge dock-badge-teal" hidden>0</span>
-          </button>
-
-          <button
-            id="btn-mute"
-            class="dock-icon-btn"
-            type="button"
-            title="Mute / unmute audio readout (M)"
-            aria-label="Mute or unmute audio"
-            aria-pressed="false"
-            hidden
-          >
-            ♪
-          </button>
+          <div class="view-toggle-dock" role="tablist" aria-label="Network view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="view-toggle-btn is-selected"
+              data-view="circle"
+              title="Circular disk view (1)"
+            >
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.5" />
+                <circle cx="6.2" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="9.8" cy="7.2" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="7.8" cy="10.2" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Circle</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="view-toggle-btn"
+              data-view="heatmap"
+              title="Neurons × Steps activity heatmap (H)"
+            >
+              <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <rect x="2.2" y="3" width="11.6" height="10" rx="1.8" />
+                <line x1="2.5" y1="6.3" x2="13.5" y2="6.3" />
+                <line x1="2.5" y1="9.7" x2="13.5" y2="9.7" />
+              </svg>
+              <span>Heatmap</span>
+            </button>
+          </div>
         </div>
 
         <!-- Quiet Footer Strip: Contextual Hint + Minimal Legend -->
