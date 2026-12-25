@@ -20,12 +20,12 @@
       <span>← jbmelander.com</span>
     </a>
     <div class="nav-links">
-      <a href="#dynamics">Dynamics</a>
-      <a href="#workspace">Workspace</a>
-      <a href="#camera">Camera</a>
-      <a href="#audio">Audio</a>
-      <a href="#build">Build</a>
-      <a href="https://github.com/jbmelander/rnn-observatory">GitHub</a>
+      <a class="nav-anchor" href="#dynamics">Dynamics</a>
+      <a class="nav-anchor" href="#workspace">Workspace</a>
+      <a class="nav-anchor" href="#camera">Camera</a>
+      <a class="nav-anchor" href="#audio">Audio</a>
+      <a class="nav-anchor" href="#build">Build</a>
+      <a class="nav-anchor" href="https://github.com/jbmelander/rnn-observatory">GitHub</a>
       <a class="nav-launch" href="./app/">Launch →</a>
     </div>
   </div>
@@ -38,7 +38,7 @@
       <p class="eyebrow">Rust · WebAssembly &amp; Desktop Simulator</p>
       <h1>RNN Observatory</h1>
       <p class="hero-lede">
-        An interactive observatory for exploring random recurrent neural networks in real time—with spatial perturbation, live webcam motion projection, and electrophysiology-style audio readout.
+        Explore living random recurrent neural networks right in your browser—inspect individual neurons, poke waves of activity across the disk, listen to neurons fire, or drive the network with your webcam.
       </p>
 
       <div class="equation-box" aria-label="Governing update equation">
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <p class="sim-hint">Left-click neuron to inspect · Right-click disk to poke · Live JS preview (N = 160)</p>
+      <p class="sim-hint">Tap a neuron to inspect · Right-click disk to poke · Live preview (N = 160)</p>
     </div>
   </section>
 
@@ -134,11 +134,11 @@
   <!-- ── workspace ─────────────────────────────────────────────────────── -->
   <section class="block" id="workspace">
     <div class="section-head">
-      <h2>Split Observatory Workspace</h2>
-      <span class="section-tag">Circle · Heatmap · Weights</span>
+      <h2>Focused Observatory Experience</h2>
+      <span class="section-tag">Inspect · Poke · Listen</span>
     </div>
     <p class="section-prose">
-      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits camera input and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core dynamics sliders (<em>G</em>, <em>α</em>, <em>σ</em>) directly beneath the central viewport.
+      Every neuron sits inside a Vogel golden-angle disk. The web observatory puts the living network front and center with simple one-tap controls for <strong>Inspect</strong>, <strong>Poke</strong>, and <strong>Listen</strong>—while parameters (<em>G</em>, <em>α</em>, <em>σ</em>), webcam input, activity heatmaps, and weight matrices open on demand in clean floating drawers on desktop and bottom sheets on mobile.
     </p>
     <figure class="figure-frame">
       <img src="assets/schematic_app_overview.png" alt="RNN Observatory split workspace architecture showing left controls, center circular disk and dynamics sliders, and right oscilloscope and audio inspector">

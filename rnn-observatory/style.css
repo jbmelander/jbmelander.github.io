@@ -677,14 +677,25 @@ footer {
   }
 }
 
+@media (max-width: 720px) {
+  .nav-links .nav-anchor {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
   main {
     padding: 2.25rem 1.1rem 3.5rem;
   }
-  .nav-links {
-    display: none;
+  .btn-launch {
+    width: 100%;
+    justify-content: center;
   }
   .sliders-dock {
     grid-template-columns: 1fr;
   }
+}
+
+#rnn-canvas {
+  touch-action: manipulation;
 }
