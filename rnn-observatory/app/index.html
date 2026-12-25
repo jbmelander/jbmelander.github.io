@@ -15,8 +15,8 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="./assets/index-z9dohPGp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-COM59nXw.css">
+  <script type="module" crossorigin src="./assets/index-amsfF76E.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CDfUSfp4.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -198,14 +198,6 @@
           </div>
 
           <div class="control-row">
-            <span class="row-label">Integrator</span>
-            <div class="segmented" role="group" aria-label="Numerical integrator">
-              <button type="button" class="seg-btn is-selected" data-integrator="0">RK4</button>
-              <button type="button" class="seg-btn" data-integrator="1">Euler</button>
-            </div>
-          </div>
-
-          <div class="control-row">
             <span class="row-label">Activation φ</span>
             <div class="segmented" role="group" aria-label="Activation nonlinearity">
               <button type="button" class="seg-btn is-selected" data-nonlin="0">tanh</button>
@@ -217,8 +209,8 @@
           <div class="control-row">
             <span class="row-label">Node Color</span>
             <div class="segmented" role="group" aria-label="Node color source">
-              <button type="button" class="seg-btn is-selected" data-node-color="phi">φ(x)</button>
-              <button type="button" class="seg-btn" data-node-color="x">x</button>
+              <button type="button" class="seg-btn is-selected" data-node-color="phi" title="Neuron state h(t)">h</button>
+              <button type="button" class="seg-btn" data-node-color="x" title="Pre-activation drive u = Wh + I">u</button>
             </div>
           </div>
         </section>
@@ -234,10 +226,10 @@
             <button id="btn-perturb" class="action-btn" type="button" title="Apply a small random kick to every neuron">
               Perturb
             </button>
-            <button id="btn-reinit" class="action-btn" type="button" title="Reset membrane potentials to fresh random state (keeps weights)">
+            <button id="btn-reinit" class="action-btn" type="button" title="Reset neuron states to fresh random initial conditions (keeps weights)">
               Re-init
             </button>
-            <button id="btn-zero" class="action-btn" type="button" title="Zero all membrane potentials">
+            <button id="btn-zero" class="action-btn" type="button" title="Zero all neuron states">
               Zero
             </button>
           </div>
@@ -248,7 +240,7 @@
         </section>
       </aside>
 
-      <!-- Center Network Viewport + Core ODE Dock -->
+      <!-- Center Network Viewport + Core Parameter Dock -->
       <main class="center-stage" aria-label="Primary network viewport">
         <div class="canvas-stage">
           <!-- Circle View Toolbar -->
@@ -257,10 +249,10 @@
               <button type="button" class="seg-btn is-selected" data-pointer-mode="inspect" title="Left-click selects neurons; right-click/drag pokes">
                 Inspect
               </button>
-              <button type="button" class="seg-btn" data-pointer-mode="poke-pos" title="Left-click/drag injects positive spatial current">
+              <button type="button" class="seg-btn" data-pointer-mode="poke-pos" title="Left-click/drag injects positive spatial pulse">
                 Poke +
               </button>
-              <button type="button" class="seg-btn" data-pointer-mode="poke-neg" title="Left-click/drag injects negative spatial current">
+              <button type="button" class="seg-btn" data-pointer-mode="poke-neg" title="Left-click/drag injects negative spatial pulse">
                 Poke −
               </button>
             </div>
@@ -284,8 +276,8 @@
               </select>
             </label>
             <div class="segmented compact-seg" role="group" aria-label="Heatmap signal">
-              <button type="button" class="seg-btn is-selected" data-hm-sig="phi">φ(x)</button>
-              <button type="button" class="seg-btn" data-hm-sig="x">x</button>
+              <button type="button" class="seg-btn is-selected" data-hm-sig="phi" title="Neuron state h(t)">h</button>
+              <button type="button" class="seg-btn" data-hm-sig="x" title="Synaptic drive u(t)">u</button>
             </div>
           </div>
 
@@ -302,27 +294,23 @@
                 <option value="5">Activity RMS</option>
               </select>
             </label>
-            <div class="segmented compact-seg" role="group" aria-label="Weight scaling">
-              <button type="button" class="seg-btn is-selected" data-weight-mode="j">J = gW</button>
-              <button type="button" class="seg-btn" data-weight-mode="w">Raw W</button>
-            </div>
             <span id="weight-stats-inline" class="mono-dim"></span>
           </div>
 
           <canvas id="network-canvas" aria-label="Circular recurrent neural network activity disk"></canvas>
-          <canvas id="heatmap-canvas" hidden aria-label="Neurons by time activity heatmap"></canvas>
+          <canvas id="heatmap-canvas" hidden aria-label="Neurons by step activity heatmap"></canvas>
           <canvas id="weights-canvas" hidden aria-label="Synaptic weight matrix inspector"></canvas>
         </div>
 
-        <!-- Core ODE Sliders Dock (g, alpha, sigma) -->
-        <section class="ode-dock" aria-label="Core differential equation parameters">
+        <!-- Core Parameter Sliders Dock (G, alpha, sigma) -->
+        <section class="ode-dock" aria-label="Core network parameters">
           <div class="ode-cell">
             <div class="ode-head">
               <div class="ode-title-group">
-                <label for="slider-g">Gain (g)</label>
+                <label for="slider-g" title="Weight matrix scale G (spectral radius ρ(W) ≈ G)">Weight Scale (G)</label>
                 <span id="regime-badge" class="regime-tag regime-chaotic">chaotic</span>
               </div>
-              <div class="quick-chips" role="group" aria-label="Gain presets">
+              <div class="quick-chips" role="group" aria-label="Weight scale presets">
                 <button type="button" class="chip-btn" data-g="0.5">0.5</button>
                 <button type="button" class="chip-btn" data-g="1.0">1.0</button>
                 <button type="button" class="chip-btn" data-g="1.8">1.8</button>
@@ -337,11 +325,11 @@
 
           <div class="ode-cell">
             <div class="ode-head">
-              <label for="slider-alpha">Alpha (α)</label>
-              <span id="alpha-submeta" class="ode-submeta">dt / τ</span>
+              <label for="slider-alpha" title="Leaky blend rate α ∈ (0, 1]: h ← (1−α)h + α·φ(Wh + I)">Alpha (α)</label>
+              <span id="alpha-submeta" class="ode-submeta">(1−α)h + α·φ</span>
             </div>
             <div class="ode-slider-row">
-              <input id="slider-alpha" type="range" min="0" max="1000" step="1" value="562" />
+              <input id="slider-alpha" type="range" min="0" max="1000" step="1" value="350" />
               <output id="val-alpha" for="slider-alpha">0.050</output>
             </div>
           </div>
@@ -352,7 +340,7 @@
               <span id="noise-mode" class="ode-submeta">clean</span>
             </div>
             <div class="ode-slider-row">
-              <input id="slider-noise" type="range" min="0" max="0.6" step="0.005" value="0.0" />
+              <input id="slider-noise" type="range" min="0" max="1.0" step="0.01" value="0.0" />
               <output id="val-noise" for="slider-noise">0.000</output>
             </div>
           </div>
@@ -364,10 +352,10 @@
             <span class="mono-dim">−1</span>
             <span id="colormap-bar" class="colormap-bar" aria-hidden="true"></span>
             <span class="mono-dim">+1</span>
-            <span id="legend-var" class="mono-muted">φ(x)</span>
+            <span id="legend-var" class="mono-muted">h</span>
           </div>
           <div class="telemetry-metrics" id="telemetry-metrics">
-            t=0.0 · RMS=0.000 · μ=+0.000 · |dx/dt|=0.000
+            step=0 · RMS=0.000 · μ=+0.000 · |Δh|=0.000
           </div>
           <div class="interaction-hint" id="interaction-hint">
             L: Inspect · Shift: Compare · R: Poke
@@ -389,8 +377,8 @@
               <button id="btn-clear-pins" class="mini-link-btn" type="button" hidden>Clear</button>
             </div>
             <div class="segmented compact-seg" role="group" aria-label="Trace signal">
-              <button type="button" class="seg-btn is-selected" data-trace-sig="phi">φ(x)</button>
-              <button type="button" class="seg-btn" data-trace-sig="x">x</button>
+              <button type="button" class="seg-btn is-selected" data-trace-sig="phi" title="Neuron state h(t)">h</button>
+              <button type="button" class="seg-btn" data-trace-sig="x" title="Synaptic drive u(t)">u</button>
             </div>
           </div>
 
@@ -403,7 +391,7 @@
           <div class="extent-controls">
             <div class="slider-head">
               <label for="slider-extent">Extent</label>
-              <span id="val-extent-dt" class="mono-dim">320 · Δt≈16.0</span>
+              <span id="val-extent-dt" class="mono-dim">320 steps</span>
             </div>
             <input id="slider-extent" type="range" min="0" max="1000" step="1" value="560" />
             <div class="extent-presets" id="extent-presets" role="group" aria-label="Trace window presets"></div>
@@ -431,11 +419,11 @@
             </div>
             <dl class="stat-grid">
               <div class="stat-item">
-                <dt>φ(x)</dt>
+                <dt>State h</dt>
                 <dd id="stat-phi">+0.000</dd>
               </div>
               <div class="stat-item">
-                <dt>x</dt>
+                <dt>Drive u</dt>
                 <dd id="stat-x">+0.000</dd>
               </div>
               <div class="stat-item">
@@ -530,9 +518,8 @@
             <span class="rule"></span>
           </div>
           <div class="equation-card" id="equation-card">
-            Δx<sub>i</sub> = <span class="eq-tau" id="eq-alpha">0.050</span>·(−x<sub>i</sub> +
-            <span class="eq-g" id="eq-g">1.80</span>·ΣW<sub>ij</sub>φ(x<sub>j</sub>) + I<sub>i</sub>) +
-            <span class="eq-sigma" id="eq-sigma">0.00</span>√α ξ<sub>i</sub>
+            h<sub>i</sub> ← (1−<span class="eq-tau" id="eq-alpha">0.050</span>)h<sub>i</sub> + α·φ(ΣW<sub>ij</sub>h<sub>j</sub> + I<sub>i</sub> + <span class="eq-sigma" id="eq-sigma">0.00</span>ξ<sub>i</sub>)<br />
+            W<sub>ij</sub> ~ 𝒩(0, <span class="eq-g" id="eq-g">1.80</span>² / p(N−1)), &nbsp;ρ(W) ≈ G
           </div>
         </section>
       </aside>
@@ -544,7 +531,7 @@
         <header class="modal-header">
           <div>
             <h2 id="modal-new-title">Configure Your Network</h2>
-            <p class="modal-subtitle">Continuous-time rate RNN · Sompolinsky–Abbott–Sussillo scaling</p>
+            <p class="modal-subtitle">Leaky random RNN · spectral-scale W &amp; blend rate α</p>
           </div>
           <button id="btn-close-new" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </header>
@@ -571,7 +558,7 @@
 
             <div class="slider-field">
               <div class="slider-head">
-                <label for="draft-g">Coupling Gain (g)</label>
+                <label for="draft-g">Weight Scale (G · ρ(W) ≈ G)</label>
                 <output id="val-draft-g" for="draft-g">1.80</output>
               </div>
               <input id="draft-g" type="range" min="0.1" max="3.5" step="0.02" value="1.80" />
@@ -587,10 +574,10 @@
 
             <div class="slider-field">
               <div class="slider-head">
-                <label for="draft-alpha">Alpha (α = dt/τ)</label>
+                <label for="draft-alpha">Alpha (α · leaky blend)</label>
                 <output id="val-draft-alpha" for="draft-alpha">0.050</output>
               </div>
-              <input id="draft-alpha" type="range" min="0" max="1000" step="1" value="562" />
+              <input id="draft-alpha" type="range" min="0" max="1000" step="1" value="350" />
             </div>
 
             <div class="slider-field">
@@ -598,25 +585,16 @@
                 <label for="draft-noise">Input Noise (σ)</label>
                 <output id="val-draft-noise" for="draft-noise">0.000</output>
               </div>
-              <input id="draft-noise" type="range" min="0" max="0.4" step="0.005" value="0" />
+              <input id="draft-noise" type="range" min="0" max="1.0" step="0.01" value="0" />
             </div>
 
-            <div class="form-grid-2">
-              <div class="form-row">
-                <label for="draft-nonlin">Activation</label>
-                <select id="draft-nonlin" class="compact-select">
-                  <option value="0">tanh(x)</option>
-                  <option value="1">ReLU(x)</option>
-                  <option value="2">2·σ(x) − 1</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <label for="draft-integrator">Integrator</label>
-                <select id="draft-integrator" class="compact-select">
-                  <option value="0">RK4 (accurate)</option>
-                  <option value="1">Euler (fast)</option>
-                </select>
-              </div>
+            <div class="form-row">
+              <label for="draft-nonlin">Activation φ(u)</label>
+              <select id="draft-nonlin" class="compact-select">
+                <option value="0">tanh(u)</option>
+                <option value="1">ReLU(u)</option>
+                <option value="2">2·σ(u) − 1</option>
+              </select>
             </div>
 
             <div class="form-row">
@@ -679,36 +657,37 @@
         <header class="modal-header">
           <div>
             <h2 id="modal-math-title">Equations &amp; Model Reference</h2>
-            <p class="modal-subtitle">Sompolinsky–Crisanti–Sommers (1988) · Sussillo &amp; Abbott (2009)</p>
+            <p class="modal-subtitle">Discrete-time leaky random RNN · Sompolinsky–Abbott–Sussillo weight scaling</p>
           </div>
           <button id="btn-close-math" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </header>
 
         <div class="math-body">
           <div class="math-block">
-            <h3>1. Membrane Dynamics &amp; Alpha (α = Δt / τ)</h3>
+            <h3>1. Leaky State Update &amp; Alpha (α)</h3>
             <div class="math-formula">
-              dx<sub>i</sub>/d(t/τ) = −x<sub>i</sub> + g ∑<sub>j=1..N</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + I<sub>i</sub>(t) + σ ξ<sub>i</sub>(t)
+              u<sub>i</sub>(t) = ∑<sub>j=1..N</sub> W<sub>ij</sub> h<sub>j</sub>(t) + I<sub>i</sub>(t) + σ ξ<sub>i</sub>(t)<br />
+              h<sub>i</sub>(t + 1) = (1 − α) · h<sub>i</sub>(t) + α · φ(u<sub>i</sub>(t))
             </div>
             <p>
-              Time is measured in units of the membrane time constant τ, with dimensionless integration step <strong>α = Δt / τ</strong> (forward Euler: x<sub>i</sub> ← (1 − α)x<sub>i</sub> + α(g ∑W<sub>ij</sub>φ(x<sub>j</sub>) + I<sub>i</sub>) + σ√α ξ<sub>i</sub>; default integrator is 4th-order Runge–Kutta with step α).
+              At each discrete update step, the network computes the synaptic drive <strong>u<sub>i</sub>(t)</strong> and blends the previous state <strong>h<sub>i</sub>(t)</strong> with the newly activated state <strong>φ(u<sub>i</sub>(t))</strong> using <strong>α ∈ (0, 1]</strong>. At α = 1 each step replaces the state directly; smaller α smooths fluctuations over ~1/α steps. Because α is dimensionless (not tied to physical time), the simulator steps at the configured Target Rate (Hz) under the hood and renders snapshots as your display catches up.
             </p>
           </div>
 
           <div class="math-block">
-            <h3>2. Sompolinsky / Sussillo–Abbott Coupling Gain g</h3>
+            <h3>2. Weight Matrix Scale G &amp; Spectral Radius ρ(W)</h3>
             <div class="math-formula">
-              W<sub>ij</sub> ~ N(0, 1 / (p(N − 1))) with prob p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0 &nbsp;⇒&nbsp; ∑<sub>j</sub> Var(gW<sub>ij</sub>) = g²
+              W<sub>ij</sub> ~ 𝒩(0, G² / [p(N − 1)]) with prob p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0 &nbsp;⇒&nbsp; ∑<sub>j</sub> Var(W<sub>ij</sub>) = G², &nbsp; ρ(W) ≈ G
             </div>
             <p>
-              Matching Sompolinsky, Crisanti &amp; Sommers (1988), Sussillo &amp; Abbott (2009), and Rajan, Abbott &amp; Sompolinsky (2010), each nonzero synapse has variance 1/(p(N − 1)), placing the bulk eigenvalue disk of gW at radius <strong>g</strong> independent of N and sparsity. For φ(x) = tanh(x), the network decays to zero for <strong>g &lt; 1</strong> and exhibits self-sustained chaos for <strong>g &gt; 1</strong>.
+              <strong>G</strong> sets the scale of the recurrent weight matrix <strong>W</strong> itself (not an output gain). By Girko's Circular Law (Sompolinsky et al., 1988; Sussillo &amp; Abbott, 2009), the eigenvalues λ<sub>k</sub> of W fill the complex disk of radius <strong>G</strong>, so the spectral radius satisfies <strong>ρ(W) ≈ G</strong> independent of N and sparsity. Linearizing around h = 0 for tanh gives Jacobian eigenvalues μ<sub>k</sub> = (1 − α) + α λ<sub>k</sub>: for every α ∈ (0, 1], <strong>G &lt; 1</strong> decays to zero, <strong>G ≈ 1</strong> sits at the critical edge of chaos, and <strong>G &gt; 1</strong> produces self-sustained chaos.
             </p>
           </div>
 
           <div class="math-block">
-            <h3>3. Numerical Integration &amp; Layout</h3>
+            <h3>3. Execution &amp; Spatial Layout</h3>
             <p>
-              Integrates in Rust/WebAssembly (compiled with SIMD128) using either 4th-order Runge–Kutta (<strong>RK4</strong>) or forward <strong>Euler</strong>, switching automatically between row-major Dense matrices and Compressed Sparse Row (<strong>CSR</strong>) storage when sparsity ≥ 45%. Neurons sit inside the unit disk via Vogel's golden-angle spiral.
+              Updates execute in Rust/WebAssembly (compiled with SIMD128) in a single matrix–vector multiply per step, automatically switching between row-major Dense matrices and Compressed Sparse Row (<strong>CSR</strong>) storage when sparsity ≥ 45%. Neurons sit inside the unit disk via Vogel's golden-angle spiral.
             </p>
           </div>
 

@@ -1,7 +1,17 @@
 (() => {
   const N = 160;
   const HISTORY = 180;
-  const DT = 0.05;
+  const ALPHA_MIN = 0.01;
+  const ALPHA_MAX = 1.0;
+
+  function logSliderToAlpha(t) {
+    return ALPHA_MIN * Math.pow(ALPHA_MAX / ALPHA_MIN, Math.max(0, Math.min(1, t)));
+  }
+
+  function alphaToLogSlider(a) {
+    const c = Math.max(ALPHA_MIN, Math.min(ALPHA_MAX, a));
+    return Math.log(c / ALPHA_MIN) / Math.log(ALPHA_MAX / ALPHA_MIN);
+  }
 
   // Deterministic PRNG (Mulberry32) + Box-Muller Gaussian
   function mulberry32(seed) {
@@ -21,7 +31,7 @@
     return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   }
 
-  // Exact Observatory diverging colormap matching theme.rs
+  // Exact linear Green (-1) <-> Black (0) <-> Purple (+1) colormap matching theme.ts
   function lerpColor(a, b, t) {
     const c = Math.max(0, Math.min(1, t));
     return [
@@ -31,7 +41,6 @@
     ];
   }
 
-  // Exact linear Green (-1) <-> Black (0) <-> Purple (+1) colormap matching theme.ts
   const C_NEG_HI = [32, 212, 96];
   const C_NEG_MID = [16, 106, 48];
   const C_NEUTRAL = [0, 0, 0];
@@ -54,32 +63,31 @@
     return { x: r * Math.cos(th), y: r * Math.sin(th) };
   });
 
-  // Weight matrix W_{ij} ~ N(0, 1/(N-1)), W_{ii} = 0
+  // Unit-scale random weight matrix W0_{ij} ~ N(0, 1/(N-1)), W0_{ii} = 0
+  // Effective weight matrix is W = G * W0, so Var(W_{ij}) = G^2 / (N-1) and rho(W) ≈ G.
   const rng = mulberry32(2026);
   const wStd = 1 / Math.sqrt(N - 1);
-  const W = new Float32Array(N * N);
+  const W0 = new Float32Array(N * N);
   for (let i = 0; i < N; i++) {
     for (let j = 0; j < N; j++) {
-      W[i * N + j] = i === j ? 0 : gaussian(rng) * wStd;
+      W0[i * N + j] = i === j ? 0 : gaussian(rng) * wStd;
     }
   }
 
-  const x = new Float32Array(N);
-  const phi = new Float32Array(N);
-  const nextX = new Float32Array(N);
+  const h = new Float32Array(N);
+  const nextH = new Float32Array(N);
 
   function initState() {
     for (let i = 0; i < N; i++) {
-      x[i] = gaussian(rng) * 0.65;
-      phi[i] = Math.tanh(x[i]);
+      h[i] = Math.tanh(gaussian(rng) * 0.65);
     }
   }
   initState();
 
   // Simulation parameters
-  let g = 1.65;
-  let tau = 1.0;
-  let sigma = 0.02;
+  let g = 1.8;
+  let alpha = 0.05;
+  let sigma = 0.0;
   let paused = false;
   let selectedIdx = 12;
   const trace = new Float32Array(HISTORY);
@@ -88,22 +96,19 @@
   const ripples = [];
 
   function step() {
-    for (let i = 0; i < N; i++) phi[i] = Math.tanh(x[i]);
-    const noiseScale = sigma * Math.sqrt(DT / Math.max(0.05, tau));
-    const dtOverTau = DT / Math.max(0.05, tau);
-
+    const keep = 1 - alpha;
     for (let i = 0; i < N; i++) {
       let sum = 0;
       const row = i * N;
-      for (let j = 0; j < N; j++) sum += W[row + j] * phi[j];
-      const kick = noiseScale > 0 ? gaussian(rng) * noiseScale : 0;
-      const v = x[i] + dtOverTau * (-x[i] + g * sum) + kick;
-      nextX[i] = Math.max(-50, Math.min(50, v));
+      for (let j = 0; j < N; j++) sum += W0[row + j] * h[j];
+      const kick = sigma > 0 ? gaussian(rng) * sigma : 0;
+      const u = g * sum + kick;
+      const act = Math.tanh(u);
+      nextH[i] = Math.max(-1, Math.min(1, keep * h[i] + alpha * act));
     }
-    x.set(nextX);
-    for (let i = 0; i < N; i++) phi[i] = Math.tanh(x[i]);
+    h.set(nextH);
 
-    trace[traceHead] = phi[selectedIdx];
+    trace[traceHead] = h[selectedIdx];
     traceHead = (traceHead + 1) % HISTORY;
     if (traceLen < HISTORY) traceLen++;
   }
@@ -119,16 +124,23 @@
   const tctx = traceCanvas.getContext("2d");
 
   const gSlider = document.getElementById("slider-g");
-  const tauSlider = document.getElementById("slider-tau");
+  const alphaSlider = document.getElementById("slider-alpha");
   const sigmaSlider = document.getElementById("slider-sigma");
   const gVal = document.getElementById("val-g");
-  const tauVal = document.getElementById("val-tau");
+  const alphaVal = document.getElementById("val-alpha");
   const sigmaVal = document.getElementById("val-sigma");
   const regimeEl = document.getElementById("sim-regime");
   const neuronTag = document.getElementById("trace-neuron-tag");
   const neuronReadout = document.getElementById("trace-readout");
   const pauseBtn = document.getElementById("btn-pause");
   const perturbBtn = document.getElementById("btn-perturb");
+
+  if (alphaSlider) {
+    alphaSlider.value = String(alphaToLogSlider(alpha));
+  }
+  if (alphaVal) {
+    alphaVal.textContent = alpha.toFixed(3);
+  }
 
   function updateRegimeLabel() {
     if (!regimeEl) return;
@@ -150,13 +162,13 @@
     gVal.textContent = g.toFixed(2);
     updateRegimeLabel();
   });
-  tauSlider.addEventListener("input", () => {
-    tau = parseFloat(tauSlider.value);
-    tauVal.textContent = tau.toFixed(2);
+  alphaSlider.addEventListener("input", () => {
+    alpha = logSliderToAlpha(parseFloat(alphaSlider.value));
+    alphaVal.textContent = alpha.toFixed(3);
   });
   sigmaSlider.addEventListener("input", () => {
     sigma = parseFloat(sigmaSlider.value);
-    sigmaVal.textContent = sigma.toFixed(3);
+    sigmaVal.textContent = sigma.toFixed(2);
   });
 
   pauseBtn.addEventListener("click", () => {
@@ -166,8 +178,7 @@
 
   perturbBtn.addEventListener("click", () => {
     for (let i = 0; i < N; i++) {
-      x[i] += gaussian(rng) * 0.45;
-      phi[i] = Math.tanh(x[i]);
+      h[i] = Math.max(-1, Math.min(1, h[i] + gaussian(rng) * 0.45));
     }
   });
 
@@ -179,8 +190,7 @@
       const dy = locs[i].y - ny;
       const d2 = dx * dx + dy * dy;
       if (d2 < rad * rad * 9) {
-        x[i] += sign * 2.1 * Math.exp(-d2 * inv2);
-        phi[i] = Math.tanh(x[i]);
+        h[i] = Math.max(-1, Math.min(1, h[i] + sign * 1.4 * Math.exp(-d2 * inv2)));
       }
     }
     ripples.push({ nx, ny, t0: performance.now(), positive: sign > 0 });
@@ -248,14 +258,14 @@
     }
 
     const rect = canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const diskR = Math.min(w, h) * 0.45;
+    const cw = rect.width;
+    const ch = rect.height;
+    const cx = cw * 0.5;
+    const cy = ch * 0.5;
+    const diskR = Math.min(cw, ch) * 0.45;
     const nodeR = Math.max(2.6, Math.min(8.5, (0.56 * diskR) / Math.sqrt(N)));
 
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, cw, ch);
 
     // Disk background + subtle ticks
     ctx.beginPath();
@@ -287,7 +297,7 @@
     for (let i = 0; i < N; i++) {
       const px = cx + locs[i].x * diskR;
       const py = cy + locs[i].y * diskR;
-      const v = phi[i];
+      const v = h[i];
       const [r, gC, b] = sampleColormap(v);
       const mag = Math.abs(v);
       if (mag > 0.45) {
@@ -357,7 +367,7 @@
       tctx.stroke();
     }
 
-    neuronReadout.textContent = `φ = ${phi[selectedIdx] >= 0 ? "+" : ""}${phi[selectedIdx].toFixed(3)}`;
+    neuronReadout.textContent = `h = ${h[selectedIdx] >= 0 ? "+" : ""}${h[selectedIdx].toFixed(3)}`;
 
     requestAnimationFrame(render);
   }

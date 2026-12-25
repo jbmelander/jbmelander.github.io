@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RNN Observatory — an interactive Rust &amp; WebAssembly simulator for continuous-time random recurrent neural networks with spatial perturbation, webcam input projection, and per-neuron audio readout.">
+  <meta name="description" content="RNN Observatory — an interactive Rust &amp; WebAssembly simulator for random recurrent neural networks with spatial perturbation, webcam input projection, and per-neuron audio readout.">
   <title>RNN Observatory — Joshua Brendan Melander</title>
   <link rel="icon" href="assets/logo_mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,11 +38,12 @@
       <p class="eyebrow">Rust · WebAssembly &amp; Desktop Simulator</p>
       <h1>RNN Observatory</h1>
       <p class="hero-lede">
-        An interactive observatory for exploring continuous-time random recurrent neural networks in real time—with spatial perturbation, live webcam projection, and electrophysiology-style audio readout.
+        An interactive observatory for exploring random recurrent neural networks in real time—with spatial perturbation, live webcam motion projection, and electrophysiology-style audio readout.
       </p>
 
-      <div class="equation-box" aria-label="Governing differential equation">
-        τ dx<sub>i</sub>/dt = −x<sub>i</sub> + <span class="eq-var">g</span> Σ<sub>j</sub> W<sub>ij</sub> φ(x<sub>j</sub>) + <span class="eq-ext">I<sub>i</sub>(t)</span> + σ√τ ξ<sub>i</sub>(t)
+      <div class="equation-box" aria-label="Governing update equation">
+        h<sub>i</sub>(t+1) = (1 − <span class="eq-var">α</span>)h<sub>i</sub>(t) + <span class="eq-var">α</span> φ(Σ<sub>j</sub> W<sub>ij</sub> h<sub>j</sub>(t) + <span class="eq-ext">I<sub>i</sub>(t)</span> + σ ξ<sub>i</sub>(t))<br>
+        <span style="opacity:0.78">W<sub>ij</sub> ~ 𝒩(0, <span class="eq-var">G</span>² / [p(N−1)]) &nbsp;·&nbsp; ρ(W) ≈ <span class="eq-var">G</span></span>
       </div>
 
       <div class="hero-actions">
@@ -78,23 +79,23 @@
       <div class="trace-wrap">
         <div class="trace-meta">
           <span class="neuron-tag" id="trace-neuron-tag">Neuron #12</span>
-          <span id="trace-readout">φ = +0.000</span>
+          <span id="trace-readout">h = +0.000</span>
         </div>
         <canvas id="trace-canvas"></canvas>
       </div>
 
       <div class="sliders-dock">
         <div class="slider-cell">
-          <label for="slider-g"><span>Gain (g)</span><span class="val" id="val-g">1.65</span></label>
-          <input id="slider-g" type="range" min="0" max="3.5" step="0.01" value="1.65">
+          <label for="slider-g"><span>Weight Scale (G)</span><span class="val" id="val-g">1.80</span></label>
+          <input id="slider-g" type="range" min="0" max="3.5" step="0.01" value="1.80">
         </div>
         <div class="slider-cell">
-          <label for="slider-tau"><span>Time Const (τ)</span><span class="val" id="val-tau">1.00</span></label>
-          <input id="slider-tau" type="range" min="0.2" max="4.0" step="0.05" value="1.00">
+          <label for="slider-alpha"><span>Alpha (α)</span><span class="val" id="val-alpha">0.050</span></label>
+          <input id="slider-alpha" type="range" min="0" max="1" step="0.005" value="0.35">
         </div>
         <div class="slider-cell">
-          <label for="slider-sigma"><span>Noise (σ)</span><span class="val" id="val-sigma">0.020</span></label>
-          <input id="slider-sigma" type="range" min="0" max="0.4" step="0.005" value="0.02">
+          <label for="slider-sigma"><span>Noise (σ)</span><span class="val" id="val-sigma">0.00</span></label>
+          <input id="slider-sigma" type="range" min="0" max="0.6" step="0.01" value="0.00">
         </div>
       </div>
 
@@ -105,27 +106,27 @@
   <!-- ── dynamics ──────────────────────────────────────────────────────── -->
   <section class="block" id="dynamics">
     <div class="section-head">
-      <h2>Continuous-Time Dynamics</h2>
-      <span class="section-tag">Var(Wᵢⱼ) = 1 / [p·(N−1)]</span>
+      <h2>Leaky Rate Dynamics &amp; Spectral Scale G</h2>
+      <span class="section-tag">Var(Wᵢⱼ) = G² / [p·(N−1)]</span>
     </div>
     <p class="section-prose">
-      Synaptic weights are drawn deterministically from a seed with variance normalized by effective fan-in <em>p(N − 1)</em> and zero self-coupling. Across network sizes and sparsities, the bulk eigenvalue disk has unit radius—putting the transition to chaos right around <em>g = 1.0</em>.
+      Synaptic weights <em>W<sub>ij</sub></em> are drawn deterministically from a seed with variance <em>G² / [p(N − 1)]</em> and zero self-coupling, so <em>G</em> directly controls the scale of the weight matrix and its bulk spectral radius <em>ρ(W) ≈ G</em> (Sompolinsky–Abbott–Sussillo convention). At each discrete step, states blend via <em>h(t+1) = (1 − α)h(t) + α·φ(Wh(t) + I(t) + σξ(t))</em>. For <em>φ = tanh</em> and every blend rate <em>α ∈ (0, 1]</em>, the transition to chaos sits right at <em>G = 1.0</em>.
     </p>
     <div class="tri-grid">
       <article class="tri-item">
-        <p class="kicker kicker-teal">g &lt; 1.0</p>
+        <p class="kicker kicker-teal">G &lt; 1.0</p>
         <h3>Subcritical Fixed Point</h3>
-        <p>Leak decay dominates recurrent feedback. Perturbations and sensory kicks relax smoothly back toward zero.</p>
+        <p>All Jacobian eigenvalues lie strictly inside the unit circle for any α ∈ (0, 1]. Perturbations and sensory kicks relax smoothly back toward zero.</p>
       </article>
       <article class="tri-item">
-        <p class="kicker kicker-ok">g ≈ 1.0</p>
+        <p class="kicker kicker-ok">G ≈ 1.0</p>
         <h3>Critical Edge of Chaos</h3>
-        <p>Eigenvalues cross the stability boundary, producing slow collective modes, long transients, and sustained ripples.</p>
+        <p>Leading eigenvalues of W reach the unit circle, producing slow collective modes, long transients, and sustained ripples.</p>
       </article>
       <article class="tri-item">
-        <p class="kicker kicker-amber">g &gt; 1.0</p>
+        <p class="kicker kicker-amber">G &gt; 1.0</p>
         <h3>Self-Sustained Chaos</h3>
-        <p>Irregular, high-dimensional spontaneous fluctuations that never repeat—integrable with 4th-order Runge-Kutta or Forward Euler.</p>
+        <p>Irregular, high-dimensional spontaneous fluctuations that never repeat—stepped cleanly at your target Hz while the viewport renders snapshots.</p>
       </article>
     </div>
   </section>
@@ -137,10 +138,10 @@
       <span class="section-tag">Circle · Heatmap · Weights</span>
     </div>
     <p class="section-prose">
-      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits camera input and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core ODE sliders directly beneath the central viewport.
+      Every neuron carries persisted 2D coordinates inside a Vogel golden-angle disk. The interface splits camera input and engine controls on the left, live multi-trace oscilloscope and audio probes on the right, and core dynamics sliders (<em>G</em>, <em>α</em>, <em>σ</em>) directly beneath the central viewport.
     </p>
     <figure class="figure-frame">
-      <img src="assets/schematic_app_overview.png" alt="RNN Observatory split workspace architecture showing left controls, center circular disk and ODE sliders, and right oscilloscope and audio inspector">
+      <img src="assets/schematic_app_overview.png" alt="RNN Observatory split workspace architecture showing left controls, center circular disk and dynamics sliders, and right oscilloscope and audio inspector">
       <figcaption class="figure-caption">
         <span>Three-zone layout with collapsible panels ([ / ] / Tab) and instant view switching (1 / H / W).</span>
         <span class="zoom-hint">Click to zoom</span>
@@ -155,12 +156,12 @@
       <span class="section-tag">Retinotopic or Random</span>
     </div>
     <p class="section-prose">
-      Press <code>C</code> to stream live webcam video. Frames are center-cropped, box-downsampled to an 8×8–32×32 grid, transformed into frame-difference motion, centered contrast, or brightness, and projected onto neuron subsets as external drive <em>I<sub>i</sub>(t)</em>.
+      Press <code>C</code> to stream live webcam video. Frames are center-cropped, box-downsampled to an 8×8–32×32 grid, transformed into frame-difference motion (default), centered contrast, or brightness, and projected onto neuron subsets as external drive <em>I<sub>i</sub>(t)</em>.
     </p>
     <figure class="figure-frame">
       <img src="assets/schematic_webcam_mapping.png" alt="Camera input pipeline showing Jerome Lettvin portrait center-cropped, box-downsampled to 16x16, and retinotopically projected onto the driven 220-neuron RNN disk">
       <figcaption class="figure-caption">
-        <span>Actual RK4-driven N = 220 network state from a 16×16 retinotopic projection of Jerome Lettvin (MIT Bldg 20, 1952).</span>
+        <span>Driven N = 220 network state from a 16×16 retinotopic projection of Jerome Lettvin (MIT Bldg 20, 1952).</span>
         <span class="zoom-hint">Click to zoom</span>
       </figcaption>
     </figure>
@@ -173,7 +174,7 @@
       <span class="section-tag">64-Voice Polyphonic Synth</span>
     </div>
     <p class="section-prose">
-      Attach an audio threshold probe to any neuron to listen to network activity as it evolves—modeled on an electrophysiology audio monitor. Crossing a configurable threshold on <em>φ(x<sub>i</sub>)</em> or <em>x<sub>i</sub></em> fires a lock-free <code>cpal</code> voice (Click, Pure Tone, Ping, or Soft Pop) in sync with visual pulse rings on the disk.
+      Attach an audio threshold probe to any neuron to listen to network activity as it evolves—modeled on an electrophysiology audio monitor. Crossing a configurable threshold on <em>h<sub>i</sub></em> or synaptic drive <em>u<sub>i</sub></em> fires a lock-free voice (Click, Pure Tone, Ping, or Soft Pop) in sync with visual pulse rings on the disk.
     </p>
     <figure class="figure-frame">
       <img src="assets/schematic_audio_readout.png" alt="Per-neuron audio readout pipeline from probed neurons to oscilloscope threshold detector, 64-voice cpal synthesizer, and listening ear">
@@ -206,14 +207,14 @@ sudo apt-get install libasound2-dev
 <span class="comment"># Clone, test, and launch</span>
 git clone https://github.com/jbmelander/rnn-observatory.git
 cd rnn-observatory
-cargo test
+cargo test --workspace
 cargo run --release</pre>
 
       <ul class="spec-list">
         <li><strong>Dense &amp; CSR Sparse Weights</strong> — automatically switches to compressed sparse row storage above 45% sparsity.</li>
-        <li><strong>Rust + WebAssembly SIMD Engine</strong> — runs the same continuous-time RK4/Euler core natively on desktop or in-browser via <code>simd128</code>.</li>
+        <li><strong>Rust + WebAssembly SIMD Engine</strong> — runs the same single-matvec leaky RNN core natively on desktop or in-browser via <code>simd128</code>.</li>
         <li><strong>Compact Seed Snapshots</strong> — synaptic weights reconstruct deterministically from <code>(seed, N, sparsity)</code>, keeping saved networks lightweight.</li>
-        <li><strong>Fixed-Rate Scheduler</strong> — decouples simulation Hz from display refresh with overrun detection and frame-budget clamping.</li>
+        <li><strong>Decoupled Step Scheduler</strong> — advances discrete updates at your target Hz under the hood while the display renders snapshots smoothly.</li>
       </ul>
     </div>
   </section>
