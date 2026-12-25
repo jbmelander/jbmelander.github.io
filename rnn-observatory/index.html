@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-BhKqwrQp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-mAInDb_-.css">
+  <script type="module" crossorigin src="./assets/index-B94ma0g4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Co_F8Dkd.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -315,6 +315,17 @@
           </div>
         </div>
       </div>
+
+      <!-- ── Bottom-Right Help Square (?) ──────────────────────────────────── -->
+      <button
+        id="btn-help"
+        class="help-corner-btn"
+        type="button"
+        title="About RNN Observatory &amp; feature guide (?)"
+        aria-label="About RNN Observatory and feature guide"
+        aria-haspopup="dialog"
+        aria-controls="modal-help-backdrop"
+      >?</button>
 
       <!-- ── Floating Drawer: Parameters (Left on desktop, Bottom Sheet on mobile) ── -->
       <aside class="floating-drawer drawer-left" id="drawer-params" aria-label="Network parameters" hidden>
@@ -882,9 +893,105 @@
               <span><kbd>C</kbd> Camera · <kbd>M</kbd> Mute audio</span>
               <span><kbd>[</kbd> Parameters · <kbd>]</kbd> Inspector</span>
               <span><kbd>N</kbd> New network · <kbd>Ctrl+S</kbd> Save</span>
-              <span><kbd>E</kbd> Equations · <kbd>Esc</kbd> Close menu</span>
+              <span><kbd>E</kbd> Equations · <kbd>?</kbd> Guide · <kbd>Esc</kbd> Close</span>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Help & Guide Modal (?) ────────────────────────────────────────── -->
+    <div id="modal-help-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-guide" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-help-title">RNN Observatory Guide</h2>
+            <p class="modal-subtitle">Random recurrent neural networks, interactive tools &amp; key literature</p>
+          </div>
+          <button id="btn-close-help" class="icon-btn" type="button" aria-label="Close guide">✕</button>
+        </header>
+
+        <div class="help-body">
+          <section class="help-section">
+            <h3>What Are Random Recurrent Neural Networks?</h3>
+            <p>
+              In a <strong>random recurrent neural network (RNN)</strong>, every neuron receives weighted feedback from many other neurons through a randomly drawn synaptic weight matrix <strong>W</strong>, feeding its own activity back into the circuit step after step. Unlike feedforward networks that map an input straight to an output, recurrent feedback lets a population sustain internal activity and hold a fading memory of past inputs.
+            </p>
+            <p>
+              A single macroscopic scale parameter—the synaptic weight scale <strong>G</strong> (approximately the spectral radius ρ(W))—drives a sharp dynamical phase transition. For <strong>G &lt; 1</strong>, perturbations decay to silence; near <strong>G ≈ 1</strong> (the <em>edge of chaos</em>), activity reverberates across long timescales; and for <strong>G &gt; 1</strong>, the network enters self-sustained deterministic chaos.
+            </p>
+            <p>
+              <strong>What they are used for:</strong> In computational neuroscience, random RNNs are a canonical model for spontaneous cortical variability, working memory, motor pattern generation, and how sensory drive interacts with ongoing brain dynamics. In machine learning and reservoir computing (Echo State Networks, Liquid State Machines, and FORCE learning), their high-dimensional transient dynamics provide a rich dynamical substrate from which simple readouts or feedback loops can learn temporal computations, time-series prediction, and motor control.
+            </p>
+          </section>
+
+          <section class="help-section">
+            <h3>Features &amp; Controls</h3>
+            <div class="feature-grid">
+              <div class="feature-item">
+                <strong>Inspect</strong>
+                <p>Click any neuron on the disk (or <kbd>Shift</kbd>+click up to 4) to plot live state <em>h(t)</em> or drive <em>u(t)</em> traces, inspect degree and statistics, or deliver targeted <strong>Poke +/−</strong> pulses.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Poke</strong>
+                <p>Click or drag across the disk to inject localized excitatory (<strong>+</strong>) or inhibitory (<strong>−</strong>) waves and watch perturbations propagate or fade depending on <strong>G</strong> and <strong>α</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Listen</strong>
+                <p>Attach live audio probes to individual neurons—each threshold crossing triggers a click, tone, ping, or pop, letting you hear population rhythms like an electrophysiology rig.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Circle · Heatmap · Weights</strong>
+                <p>Toggle between the Vogel-disk population layout and the <em>Neurons × Steps</em> heatmap from the bottom bar, or inspect the synaptic matrix <strong>W</strong> under <strong>More</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Parameters</strong>
+                <p>Adjust weight scale <strong>G</strong>, leaky blend <strong>α</strong>, noise <strong>σ</strong>, update rate, nonlinearity <strong>φ</strong>, and colormaps in real time, or trigger <strong>Perturb</strong>, <strong>Re-init</strong>, and <strong>Zero</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Camera Input</strong>
+                <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic or random projections. Hover pixels in the camera preview to highlight their target neurons.</p>
+              </div>
+            </div>
+            <div class="help-inline-actions">
+              <span class="mono-dim">Press <kbd>?</kbd> anytime to open this guide, <kbd>Space</kbd> to pause, or</span>
+              <button id="btn-help-open-math" class="mini-link-btn" type="button">view full Equations &amp; Math →</button>
+            </div>
+          </section>
+
+          <section class="help-section">
+            <h3>Selected References</h3>
+            <ol class="citation-list">
+              <li>
+                <strong>Sompolinsky, H., Crisanti, A., &amp; Sommers, H. J. (1988).</strong>
+                <em>Chaos in Random Neural Networks.</em>
+                <span>Physical Review Letters, 61(3), 259–262.</span>
+                <a href="https://doi.org/10.1103/PhysRevLett.61.259" target="_blank" rel="noopener noreferrer">doi:10.1103/PhysRevLett.61.259</a>
+                <span class="citation-note">— Mean-field theory establishing the transition from quiescence to deterministic chaos at G = 1.</span>
+              </li>
+              <li>
+                <strong>Sussillo, D., &amp; Abbott, L. F. (2009).</strong>
+                <em>Generating Coherent Patterns of Activity from Chaotic Neural Networks.</em>
+                <span>Neuron, 63(4), 544–557.</span>
+                <a href="https://doi.org/10.1016/j.neuron.2009.07.018" target="_blank" rel="noopener noreferrer">doi:10.1016/j.neuron.2009.07.018</a>
+                <span class="citation-note">— Introduces FORCE learning, harnessing chaotic random RNNs via feedback to generate coherent motor and cognitive patterns.</span>
+              </li>
+              <li>
+                <strong>Maass, W., Natschläger, T., &amp; Markram, H. (2002).</strong>
+                <em>Real-Time Computing Without Stable States: A New Framework for Neural Computation Based on Perturbations.</em>
+                <span>Neural Computation, 14(11), 2531–2560.</span>
+                <a href="https://doi.org/10.1162/089976602760407955" target="_blank" rel="noopener noreferrer">doi:10.1162/089976602760407955</a>
+                <span class="citation-note">— Liquid State Machines and reservoir computing: using transient perturbations in recurrent circuits as fading memory.</span>
+              </li>
+              <li>
+                <strong>Rajan, K., Abbott, L. F., &amp; Sompolinsky, H. (2010).</strong>
+                <em>Stimulus-Dependent Suppression of Chaos in Recurrent Neural Networks.</em>
+                <span>Physical Review E, 82(1), 011903.</span>
+                <a href="https://doi.org/10.1103/PhysRevE.82.011903" target="_blank" rel="noopener noreferrer">doi:10.1103/PhysRevE.82.011903</a>
+                <span class="citation-note">— Shows how external sensory inputs interact nonlinearly with ongoing chaos and can actively entrain the network.</span>
+              </li>
+            </ol>
+          </section>
         </div>
       </div>
     </div>
