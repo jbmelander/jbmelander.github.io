@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="description"
+    content="RNN Observatory — interactive browser simulator for random recurrent neural networks powered by Rust and WebAssembly. Inspect live traces, poke spatial ripples, listen to firing neurons, and drive activity with your webcam."
+  />
+  <title>RNN Observatory — Interactive Simulator</title>
+  <link rel="icon" href="./logo_mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script
+    data-goatcounter="https://jbmelander.goatcounter.com/count"
+    async
+    src="//gc.zgo.at/count.js"
+  ></script>
+  <script type="module" crossorigin src="./assets/index-DauIghN5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CCK4WMmF.css">
+</head>
+<body>
+  <div id="app" class="observatory-shell">
+    <!-- ── Minimal Single-Row Top Bar ────────────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a class="back-link" href="../" title="Back to RNN Observatory" aria-label="Back to RNN Observatory">←</a>
+        <div class="brand">
+          <h1 class="brand-title">RNN Observatory</h1>
+        </div>
+        <button id="btn-network-pill" class="net-badge" type="button" title="Configure or create a new network (N)">
+          <span id="net-name">RNN-01</span>
+          <span class="sep">·</span>
+          <span id="net-n">N=400</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="transport-group" role="group" aria-label="Simulation transport">
+          <button id="btn-play-pause" class="topbar-btn is-playing" type="button" title="Play / Pause (Space)">
+            <span class="transport-icon" id="play-icon" aria-hidden="true">❚❚</span>
+            <span id="play-label" class="btn-text-desktop">Pause</span>
+          </button>
+          <button id="btn-step" class="topbar-btn transport-step-btn" type="button" title="Single update step (S)" aria-label="Single update step">
+            <span class="transport-icon" aria-hidden="true">⇥</span>
+            <span class="btn-text-desktop">Step</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-menu-params"
+          class="topbar-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="drawer-params"
+          title="Network parameters: Weight Scale (G), Alpha (α), Noise, Engine ([)"
+        >
+          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
+            <line x1="2" y1="4" x2="14" y2="4" />
+            <rect x="4.5" y="2.4" width="3" height="3.2" fill="#08080a" />
+            <line x1="2" y1="8" x2="14" y2="8" />
+            <rect x="9.5" y="6.4" width="3" height="3.2" fill="#08080a" />
+            <line x1="2" y1="12" x2="14" y2="12" />
+            <rect x="3.5" y="10.4" width="3" height="3.2" fill="#08080a" />
+          </svg>
+          <span class="btn-label-full">Parameters</span>
+          <span class="btn-label-short">Params</span>
+        </button>
+
+        <button
+          id="btn-menu-camera"
+          class="topbar-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="drawer-camera"
+          title="Webcam external input (C)"
+        >
+          <span id="topbar-cam-dot" class="status-dot" hidden aria-hidden="true"></span>
+          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <rect x="1.5" y="4" width="9.5" height="8" />
+            <path d="M11 6.7l3.5-2v6.6l-3.5-2" />
+          </svg>
+          <span class="btn-label-full">Camera</span>
+          <span class="btn-label-short">Cam</span>
+        </button>
+
+        <div class="menu-anchor">
+          <button
+            id="btn-menu-more"
+            class="topbar-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="popover-more"
+            aria-haspopup="menu"
+            title="Weight Matrix, New Network, Save/Load, Equations"
+          >
+            <svg class="btn-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2.2" y="7" width="2" height="2" />
+              <rect x="7" y="7" width="2" height="2" />
+              <rect x="11.8" y="7" width="2" height="2" />
+            </svg>
+            <span class="btn-text-desktop">More</span>
+          </button>
+
+          <!-- Focused Popover Menu -->
+          <div id="popover-more" class="popover-menu" role="menu" hidden>
+            <button id="btn-view-weights" class="popover-item" type="button" role="menuitem" data-view="weights">
+              <span>Weight Matrix (W)</span>
+              <kbd>W</kbd>
+            </button>
+            <div class="popover-divider"></div>
+            <button id="btn-new-network" class="popover-item" type="button" role="menuitem">
+              <span>New Network…</span>
+              <kbd>N</kbd>
+            </button>
+            <button id="btn-storage" class="popover-item" type="button" role="menuitem">
+              <span>Save / Load…</span>
+              <kbd>⌘S</kbd>
+            </button>
+            <button id="btn-math" class="popover-item" type="button" role="menuitem">
+              <span>Equations &amp; Math</span>
+              <kbd>E</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Docked Split-Pane Workspace ───────────────────────────────────── -->
+    <main class="workspace-shell" id="stage-viewport" aria-label="Observatory workspace">
+      <!-- Left Docked Pane: Parameters (Bottom Sheet on mobile) -->
+      <aside class="dock-pane pane-left" id="drawer-params" aria-label="Network parameters" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="drawer-header">
+          <div class="drawer-title-row">
+            <h2>Parameters</h2>
+            <span id="regime-badge" class="regime-tag regime-chaotic">chaotic</span>
+          </div>
+          <button class="icon-btn drawer-close" type="button" data-close-drawer="params" aria-label="Close parameters">✕</button>
+        </header>
+
+        <div class="drawer-scroll">
+          <!-- Core Dynamics -->
+          <section class="panel-section">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-g" title="Weight matrix scale G (spectral radius ρ(W) ≈ G)">Weight Scale (G)</label>
+                <output id="val-g" for="slider-g">1.25</output>
+              </div>
+              <input id="slider-g" type="range" min="0" max="5.0" step="0.01" value="1.25" />
+              <div class="quick-chips-row" role="group" aria-label="Weight scale presets">
+                <button type="button" class="chip-btn" data-g="0.5">0.5 decay</button>
+                <button type="button" class="chip-btn" data-g="1.0">1.0 edge</button>
+                <button type="button" class="chip-btn" data-g="1.8">1.8 chaos</button>
+                <button type="button" class="chip-btn" data-g="2.5">2.5</button>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-alpha" title="Leaky blend rate α ∈ (0, 1]: h ← (1−α)h + α·φ(Wh + I)">Alpha (α · blend)</label>
+                <output id="val-alpha" for="slider-alpha">0.500</output>
+              </div>
+              <input id="slider-alpha" type="range" min="0" max="10000" step="1" value="8495" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-noise">Input Noise (σ)</label>
+                <output id="val-noise" for="slider-noise">0.00</output>
+              </div>
+              <input id="slider-noise" type="range" min="0" max="1.0" step="0.01" value="0.0" />
+            </div>
+          </section>
+
+          <!-- State Actions -->
+          <section class="panel-section">
+            <div class="section-head">
+              <h3>State Actions</h3>
+              <span class="rule"></span>
+            </div>
+            <div class="action-grid">
+              <button id="btn-perturb" class="action-btn" type="button" title="Apply a small random kick to every neuron">Perturb</button>
+              <button id="btn-reinit" class="action-btn" type="button" title="Reset states to random initial conditions">Re-init</button>
+              <button id="btn-zero" class="action-btn" type="button" title="Zero all neuron states">Zero</button>
+            </div>
+          </section>
+
+          <!-- Engine & Display -->
+          <section class="panel-section">
+            <div class="section-head">
+              <h3>Engine &amp; Display</h3>
+              <span class="rule"></span>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-target-hz">Update Rate</label>
+                <output id="val-target-hz" for="slider-target-hz">60 Hz</output>
+              </div>
+              <input id="slider-target-hz" type="range" min="5" max="240" step="1" value="60" />
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Activation φ</span>
+              <div class="segmented compact-seg" role="group" aria-label="Activation nonlinearity">
+                <button type="button" class="seg-btn is-selected" data-nonlin="0">tanh</button>
+                <button type="button" class="seg-btn" data-nonlin="1">ReLU</button>
+                <button type="button" class="seg-btn" data-nonlin="2">2σ−1</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Colors</span>
+              <select id="select-colormap" class="compact-select slim-select" aria-label="Colormap">
+                <option value="green-purple" selected>Green / Purple</option>
+                <option value="observatory">Observatory</option>
+                <option value="ice-ember">Ice &amp; Ember</option>
+                <option value="phosphor">Phosphor</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Node Signal</span>
+              <div class="row-inline-group">
+                <div class="segmented compact-seg" role="group" aria-label="Node color source">
+                  <button type="button" class="seg-btn is-selected" data-node-color="phi" title="Neuron state h(t)">h</button>
+                  <button type="button" class="seg-btn" data-node-color="x" title="Synaptic drive u = Wh + I">u</button>
+                </div>
+                <label class="inline-check" title="Subtle bloom halo around strongly active neurons">
+                  <input id="toggle-glow" type="checkbox" />
+                  <span>Glow</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Equation & Engine Meta -->
+          <section class="panel-section">
+            <div class="equation-card" id="equation-card">
+              h ← (1−<span class="eq-val" id="eq-alpha">0.500</span>)h + <span class="eq-val" id="eq-alpha-2">0.500</span>·φ(Wh + I + <span class="eq-val" id="eq-sigma">0.00</span>ξ)<br />
+              W<sub>ij</sub> ~ 𝒩(0, <span class="eq-val" id="eq-g">1.25</span>² / p(N−1)), &nbsp;ρ(W) ≈ G
+            </div>
+            <div class="engine-footnote-row">
+              <span class="meta-footnote" id="meta-footnote">Seed 42 · 79,800 syn (CSR)</span>
+              <span class="meta-footnote" id="perf-readout"><span id="actual-hz">60 Hz</span> · <span id="step-ms">0.00 ms</span></span>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Left Docked Pane: Camera Input (Bottom Sheet on mobile) -->
+      <aside class="dock-pane pane-left" id="drawer-camera" aria-label="Webcam external input" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="drawer-header">
+          <div class="drawer-title-row">
+            <h2>Camera Input</h2>
+          </div>
+          <button class="icon-btn drawer-close" type="button" data-close-drawer="camera" aria-label="Close camera menu">✕</button>
+        </header>
+
+        <div class="drawer-scroll">
+          <section class="panel-section">
+            <p class="drawer-helper">
+              Drive neurons live with motion, contrast, or brightness from your webcam.
+            </p>
+
+            <button id="btn-toggle-webcam" class="webcam-btn" type="button" title="Toggle browser webcam input (C)">
+              <span class="webcam-btn-left">
+                <span id="webcam-dot" class="webcam-dot" aria-hidden="true">●</span>
+                <span id="webcam-btn-label">Start Webcam</span>
+              </span>
+              <kbd>C</kbd>
+            </button>
+
+            <div id="webcam-error" class="inline-error" hidden></div>
+
+            <div id="webcam-live-box" class="webcam-live-box" hidden>
+              <div class="webcam-preview-row">
+                <canvas id="webcam-preview" width="96" height="96" title="Hover a pixel to highlight its target neurons on the disk"></canvas>
+                <div class="webcam-meta">
+                  <div id="webcam-meta-grid">16×16 grid</div>
+                  <div id="webcam-meta-syn">1,024 input synapses</div>
+                  <div class="mono-dim">Hover pixel for targets</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Signal</span>
+              <div class="segmented compact-seg" role="group" aria-label="Webcam signal mode">
+                <button type="button" class="seg-btn is-selected" data-wc-signal="motion">Motion</button>
+                <button type="button" class="seg-btn" data-wc-signal="centered">Contrast</button>
+                <button type="button" class="seg-btn" data-wc-signal="brightness">Luma</button>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-wc-gain">Input Gain g<sub>in</sub></label>
+                <output id="val-wc-gain" for="slider-wc-gain">3.50</output>
+              </div>
+              <input id="slider-wc-gain" type="range" min="0" max="6" step="0.05" value="3.5" />
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Mapping</span>
+              <div class="segmented compact-seg" role="group" aria-label="Pixel-to-neuron mapping">
+                <button type="button" class="seg-btn is-selected" data-wc-map="0">Retinotopic</button>
+                <button type="button" class="seg-btn" data-wc-map="1">Random</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Grid</span>
+              <div class="segmented compact-seg" role="group" aria-label="Webcam grid resolution">
+                <button type="button" class="seg-btn" data-wc-grid="8">8</button>
+                <button type="button" class="seg-btn" data-wc-grid="12">12</button>
+                <button type="button" class="seg-btn is-selected" data-wc-grid="16">16</button>
+                <button type="button" class="seg-btn" data-wc-grid="24">24</button>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-wc-k">Neurons / px</label>
+                <output id="val-wc-k" for="slider-wc-k">4</output>
+              </div>
+              <input id="slider-wc-k" type="range" min="1" max="24" step="1" value="4" />
+            </div>
+
+            <div class="checkbox-pair">
+              <label class="inline-check">
+                <input id="toggle-wc-signed" type="checkbox" />
+                <span>Signed (±)</span>
+              </label>
+              <label class="inline-check">
+                <input id="toggle-wc-mirror" type="checkbox" checked />
+                <span>Mirror</span>
+              </label>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- ── Center Stage (Dedicated Sub-bar + Canvas + Dock + Footer) ───── -->
+      <section class="stage-center" id="stage-center" aria-label="Primary network viewport">
+        <!-- Dedicated Top Sub-bar (only shown for Heatmap or Weights views) -->
+        <div class="view-subbar" id="toolbar-heatmap" hidden aria-label="Heatmap controls">
+          <label class="toolbar-label">
+            Order
+            <select id="select-heatmap-order" class="compact-select slim-select">
+              <option value="0">Index</option>
+              <option value="1">Spatial X</option>
+              <option value="2">Spatial Y</option>
+              <option value="3">Angle θ</option>
+              <option value="4">Radius r</option>
+              <option value="5">Activity RMS</option>
+            </select>
+          </label>
+          <div class="segmented compact-seg" role="group" aria-label="Heatmap signal">
+            <button type="button" class="seg-btn is-selected" data-hm-sig="phi" title="Neuron state h(t)">h</button>
+            <button type="button" class="seg-btn" data-hm-sig="x" title="Synaptic drive u(t)">u</button>
+          </div>
+        </div>
+
+        <div class="view-subbar" id="toolbar-weights" hidden aria-label="Weight matrix controls">
+          <button type="button" class="mini-btn back-circle-btn" data-view="circle">← Circle</button>
+          <label class="toolbar-label">
+            Order
+            <select id="select-weights-order" class="compact-select slim-select">
+              <option value="0">Index</option>
+              <option value="1">Spatial X</option>
+              <option value="2">Spatial Y</option>
+              <option value="3">Angle θ</option>
+              <option value="4">Radius r</option>
+              <option value="5">Activity RMS</option>
+            </select>
+          </label>
+          <span id="weight-stats-inline" class="mono-dim"></span>
+        </div>
+
+        <!-- Full-Stage Interactive Canvases -->
+        <div class="canvas-stage" id="canvas-stage">
+          <canvas id="network-canvas" aria-label="Circular recurrent neural network activity disk"></canvas>
+          <canvas id="heatmap-canvas" hidden aria-label="Neurons by step activity heatmap"></canvas>
+          <canvas id="weights-canvas" hidden aria-label="Synaptic weight matrix inspector"></canvas>
+        </div>
+
+        <!-- Bottom Interaction Dock & Footer -->
+        <div class="bottom-chrome" id="bottom-chrome">
+          <div class="dock-row">
+            <div class="action-dock" role="toolbar" aria-label="Primary interaction mode">
+              <button
+                id="mode-inspect"
+                type="button"
+                class="dock-mode-btn is-selected"
+                data-interaction-mode="inspect"
+                aria-pressed="true"
+                title="Click or tap any neuron to view its live trace and stats"
+              >
+                <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <polyline points="1.5 9.5 4.5 9.5 6.2 4.5 9.2 12 11.2 7.5 14.5 7.5" />
+                </svg>
+                <span>Inspect</span>
+                <span id="badge-pins" class="dock-badge" hidden>0</span>
+              </button>
+
+              <div class="poke-control-wrap">
+                <div id="poke-polarity-pill" class="polarity-pill" role="group" aria-label="Poke polarity" hidden>
+                  <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory pulse (+)">+</button>
+                  <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory pulse (−)">−</button>
+                </div>
+                <button
+                  id="mode-poke"
+                  type="button"
+                  class="dock-mode-btn"
+                  data-interaction-mode="poke"
+                  aria-pressed="false"
+                  title="Click, tap, or drag anywhere on the network to inject a wave of activity"
+                >
+                  <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="butt" aria-hidden="true">
+                    <circle cx="8" cy="8" r="2.2" />
+                    <circle cx="8" cy="8" r="5.8" stroke-dasharray="2.4 2.4" />
+                  </svg>
+                  <span>Poke</span>
+                </button>
+              </div>
+
+              <button
+                id="mode-listen"
+                type="button"
+                class="dock-mode-btn"
+                data-interaction-mode="listen"
+                aria-pressed="false"
+                title="Click or tap any neuron to hear it fire in real time"
+              >
+                <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <path d="M2.5 6.2v3.6h2.6l3.4 2.7V3.5L5.1 6.2H2.5z" />
+                  <path d="M11.2 5.4a3.6 3.6 0 0 1 0 5.2" />
+                  <path d="M13.2 3.7a6 6 0 0 1 0 8.6" />
+                </svg>
+                <span>Listen</span>
+                <span id="badge-probes" class="dock-badge" hidden>0</span>
+              </button>
+
+              <button
+                id="btn-mute"
+                class="dock-icon-btn"
+                type="button"
+                title="Mute / unmute audio readout (M)"
+                aria-label="Mute or unmute audio"
+                aria-pressed="false"
+                hidden
+              >
+                ♪
+              </button>
+            </div>
+
+            <div class="view-toggle-dock" role="tablist" aria-label="Network view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="view-toggle-btn is-selected"
+                data-view="circle"
+                title="Circular disk view (1)"
+              >
+                <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.5" />
+                  <circle cx="6.2" cy="6.6" r="1.0" fill="currentColor" stroke="none" />
+                  <circle cx="9.8" cy="7.2" r="1.0" fill="currentColor" stroke="none" />
+                  <circle cx="7.8" cy="10.2" r="1.0" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Circle</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="view-toggle-btn"
+                data-view="heatmap"
+                title="Neurons × Steps activity heatmap (H)"
+              >
+                <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
+                  <rect x="2.2" y="3" width="11.6" height="10" />
+                  <line x1="2.5" y1="6.3" x2="13.5" y2="6.3" />
+                  <line x1="2.5" y1="9.7" x2="13.5" y2="9.7" />
+                </svg>
+                <span>Heatmap</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="legend-group" title="Activity scale from −1 to +1">
+              <span class="mono-dim">−1</span>
+              <span id="colormap-bar" class="colormap-bar" aria-hidden="true"></span>
+              <span class="mono-dim">+1</span>
+              <span id="legend-var" class="mono-muted">h</span>
+            </div>
+            <div class="stage-hint" id="interaction-hint">
+              Click neuron · Shift+click multi · Right-click poke
+            </div>
+            <div class="telemetry-metrics" id="telemetry-metrics">
+              step 0 · RMS 0.000
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Help Square (?) -->
+        <button
+          id="btn-help"
+          class="help-corner-btn"
+          type="button"
+          title="About RNN Observatory &amp; feature guide (?)"
+          aria-label="About RNN Observatory and feature guide"
+          aria-haspopup="dialog"
+          aria-controls="modal-help-backdrop"
+        >?</button>
+      </section>
+
+      <!-- Right Docked Pane: Inspector & Listen (Bottom Sheet on mobile) -->
+      <aside class="dock-pane pane-right" id="drawer-inspector" aria-label="Neuron inspector, oscilloscope, and audio readout" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="drawer-header">
+          <div class="drawer-title-row">
+            <h2 id="inspector-drawer-title">Inspect &amp; Listen</h2>
+          </div>
+          <button class="icon-btn drawer-close" type="button" data-close-drawer="inspector" aria-label="Close inspector">✕</button>
+        </header>
+
+        <div class="drawer-scroll">
+          <!-- Live Activity Trace -->
+          <section class="panel-section">
+            <div class="trace-header-row">
+              <div class="trace-mode-group">
+                <span id="trace-title" class="trace-title">Population</span>
+                <button id="btn-clear-pins" class="mini-link-btn" type="button" hidden>Clear</button>
+              </div>
+              <div class="segmented compact-seg" role="group" aria-label="Trace signal">
+                <button type="button" class="seg-btn is-selected" data-trace-sig="phi" title="Neuron state h(t)">h</button>
+                <button type="button" class="seg-btn" data-trace-sig="x" title="Synaptic drive u(t)">u</button>
+              </div>
+            </div>
+
+            <div class="pinned-chips" id="pinned-chips" hidden></div>
+
+            <div class="oscilloscope-frame">
+              <canvas id="trace-canvas" aria-label="Live activity oscilloscope"></canvas>
+            </div>
+
+            <div class="extent-controls">
+              <div class="slider-head">
+                <span class="extent-label">Window</span>
+                <span id="val-extent-dt" class="mono-dim">320 steps</span>
+              </div>
+              <div class="extent-presets" id="extent-presets" role="group" aria-label="Trace window presets"></div>
+            </div>
+
+            <div class="control-row yrange-row" id="trace-yrange-row" hidden>
+              <span class="row-label">Y-axis</span>
+              <div class="yrange-inputs">
+                <input id="input-y-min" class="yrange-input" type="number" step="any" value="-1" aria-label="Y-axis minimum" title="Y-axis minimum" />
+                <span class="mono-dim">to</span>
+                <input id="input-y-max" class="yrange-input" type="number" step="any" value="10" aria-label="Y-axis maximum" title="Y-axis maximum" />
+                <button id="btn-y-auto" class="mini-btn yrange-auto-btn" type="button" aria-pressed="false" title="Auto-scale Y-axis to visible trace">Auto</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Audio Readout -->
+          <section class="panel-section" id="audio-section">
+            <div class="section-head">
+              <h3>Listen · Audio Readout</h3>
+              <span class="rule"></span>
+            </div>
+
+            <div id="audio-empty" class="empty-inspector">
+              <p>Tap any neuron on the disk to hear it fire, or pin one below.</p>
+              <button id="btn-listen-random" class="ghost-btn" type="button">Listen to Random Neuron ♪</button>
+            </div>
+
+            <div id="audio-controls" class="audio-card" hidden>
+              <div class="audio-head-row">
+                <label class="inline-check">
+                  <input id="toggle-probe-enabled" type="checkbox" />
+                  <span id="audio-probe-label">Listen to Neuron #0</span>
+                </label>
+                <button id="btn-test-probe" class="mini-btn" type="button" title="Audition current voice">
+                  Test ♪
+                </button>
+              </div>
+
+              <div id="audio-probe-fields" class="audio-fields" hidden>
+                <div class="control-row">
+                  <span class="row-label">Voice</span>
+                  <div class="segmented compact-seg" role="group" aria-label="Synthesizer voice">
+                    <button type="button" class="seg-btn is-selected" data-sound="click">Click</button>
+                    <button type="button" class="seg-btn" data-sound="tone">Tone</button>
+                    <button type="button" class="seg-btn" data-sound="ping">Ping</button>
+                    <button type="button" class="seg-btn" data-sound="pop">Pop</button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span class="row-label">Trigger</span>
+                  <div class="segmented compact-seg" role="group" aria-label="Trigger direction">
+                    <button type="button" class="seg-btn is-selected" data-dir="rising">↑ Rise</button>
+                    <button type="button" class="seg-btn" data-dir="falling">↓ Fall</button>
+                    <button type="button" class="seg-btn" data-dir="both">↕ Both</button>
+                  </div>
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="slider-probe-thresh">Threshold</label>
+                    <output id="val-probe-thresh" for="slider-probe-thresh">+0.55</output>
+                  </div>
+                  <input id="slider-probe-thresh" type="range" min="-1.0" max="1.0" step="0.02" value="0.55" />
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="slider-probe-freq">Pitch</label>
+                    <output id="val-probe-freq" for="slider-probe-freq">440 Hz · A4</output>
+                  </div>
+                  <input id="slider-probe-freq" type="range" min="110" max="1200" step="1" value="440" />
+                </div>
+              </div>
+            </div>
+
+            <div class="active-probes-bar" id="active-probes-bar" hidden>
+              <span id="active-probes-count" class="mono-dim">0 active probes</span>
+              <button id="btn-clear-probes" class="mini-link-btn" type="button">Silence all</button>
+            </div>
+          </section>
+
+          <!-- Neuron Details -->
+          <section class="panel-section" id="telemetry-section">
+            <div class="section-head">
+              <h3>Neuron Details</h3>
+              <span class="rule"></span>
+            </div>
+
+            <div id="neuron-empty" class="empty-inspector">
+              <p>Tap any neuron to inspect its state &amp; connectivity. Hold <kbd>Shift</kbd> on desktop to compare up to 4.</p>
+              <button id="btn-pin-random" class="ghost-btn" type="button">Pin Random Neuron</button>
+            </div>
+
+            <div id="neuron-card" class="neuron-card" hidden>
+              <div class="neuron-card-head">
+                <span id="neuron-card-title" class="neuron-title">Neuron #0</span>
+                <div class="poke-pair">
+                  <button id="btn-poke-neuron-pos" class="mini-btn" type="button">Poke +</button>
+                  <button id="btn-poke-neuron-neg" class="mini-btn" type="button">Poke −</button>
+                </div>
+              </div>
+              <dl class="stat-grid">
+                <div class="stat-item">
+                  <dt>State h</dt>
+                  <dd id="stat-phi">+0.000</dd>
+                </div>
+                <div class="stat-item">
+                  <dt>Drive u</dt>
+                  <dd id="stat-x">+0.000</dd>
+                </div>
+                <div class="stat-item">
+                  <dt>Disk (x, y)</dt>
+                  <dd id="stat-pos">(+0.00, +0.00)</dd>
+                </div>
+                <div class="stat-item">
+                  <dt>Degree in / out</dt>
+                  <dd id="stat-deg">0 / 0</dd>
+                </div>
+                <div class="stat-item">
+                  <dt>Window min / max</dt>
+                  <dd id="stat-minmax">0.00 / 0.00</dd>
+                </div>
+                <div class="stat-item">
+                  <dt>Mean ± σ</dt>
+                  <dd id="stat-meanstd">+0.00 ± 0.00</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ── Configure / New Network Modal ─────────────────────────────────── -->
+    <div id="modal-new-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-config" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-new-title">Configure Your Network</h2>
+            <p class="modal-subtitle">Set network size, weight scale G, sparsity, and blend rate α</p>
+          </div>
+          <button id="btn-close-new" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <form id="new-network-form" class="modal-form">
+            <div class="form-row">
+              <label for="draft-name">Name</label>
+              <div class="input-with-btn">
+                <input id="draft-name" type="text" maxlength="32" value="RNN-01" required />
+                <button id="btn-rand-name" class="ghost-btn" type="button">Random</button>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="draft-n">Neurons (N)</label>
+                <output id="val-draft-n" for="draft-n">400</output>
+              </div>
+              <input id="draft-n" type="range" min="16" max="2000" step="4" value="400" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="draft-g">Weight Scale (G · ρ(W) ≈ G)</label>
+                <output id="val-draft-g" for="draft-g">1.25</output>
+              </div>
+              <input id="draft-g" type="range" min="0.1" max="3.5" step="0.01" value="1.25" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="draft-sparsity">Sparsity</label>
+                <output id="val-draft-sparsity" for="draft-sparsity">50% (CSR)</output>
+              </div>
+              <input id="draft-sparsity" type="range" min="0" max="0.95" step="0.01" value="0.50" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="draft-alpha">Alpha (α · leaky blend)</label>
+                <output id="val-draft-alpha" for="draft-alpha">0.500</output>
+              </div>
+              <input id="draft-alpha" type="range" min="0" max="10000" step="1" value="8495" />
+            </div>
+
+            <div class="modal-check-row">
+              <label class="inline-check">
+                <input id="draft-start-audio" type="checkbox" checked />
+                <span>Start with audio?</span>
+              </label>
+              <span class="mono-dim">Em7 · E4 G4 B4 D5</span>
+            </div>
+
+            <details class="advanced-disclosure">
+              <summary>More options (Noise, Activation, Seed)</summary>
+              <div class="advanced-fields">
+                <div class="slider-field">
+                  <div class="slider-head">
+                    <label for="draft-noise">Input Noise (σ)</label>
+                    <output id="val-draft-noise" for="draft-noise">0.00</output>
+                  </div>
+                  <input id="draft-noise" type="range" min="0" max="1.0" step="0.01" value="0" />
+                </div>
+
+                <div class="form-row">
+                  <label for="draft-nonlin">Activation φ(u)</label>
+                  <select id="draft-nonlin" class="compact-select">
+                    <option value="0">tanh(u)</option>
+                    <option value="1">ReLU(u)</option>
+                    <option value="2">2·σ(u) − 1</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <label for="draft-seed">Seed</label>
+                  <div class="input-with-btn">
+                    <input id="draft-seed" type="number" min="1" max="99999999" value="42" required />
+                    <button id="btn-rand-seed" class="ghost-btn" type="button">Random</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="config-summary" id="preview-stats">
+              400 neurons · ~79,800 synapses
+            </div>
+          </form>
+        </div>
+
+        <div class="preset-strip" id="preset-strip" role="group" aria-label="Network presets" hidden></div>
+
+        <footer class="modal-footer modal-footer-split">
+          <button
+            id="btn-toggle-presets"
+            class="ghost-btn presets-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="preset-strip"
+          >
+            <span>Presets</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="modal-footer-actions">
+            <button id="btn-cancel-new" class="ghost-btn" type="button">Use Default</button>
+            <button id="btn-create-network" class="primary-btn" type="submit" form="new-network-form">
+              Launch Network
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ── Save / Load Modal ─────────────────────────────────────────────── -->
+    <div id="modal-storage-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-narrow" role="dialog" aria-modal="true" aria-labelledby="modal-storage-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-storage-title">Save &amp; Load Networks</h2>
+            <p class="modal-subtitle">Stored locally in your browser · JSON snapshots keep weights tiny</p>
+          </div>
+          <button id="btn-close-storage" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="storage-body">
+          <div class="storage-actions-row">
+            <button id="btn-save-browser" class="primary-btn" type="button">Save Current</button>
+            <button id="btn-export-json" class="ghost-btn" type="button">Download JSON</button>
+            <label class="ghost-btn upload-label">
+              Import JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <div id="storage-feedback" class="storage-feedback" hidden></div>
+          <div id="saved-list" class="saved-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Equations & Math Modal ────────────────────────────────────────── -->
+    <div id="modal-math-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-narrow" role="dialog" aria-modal="true" aria-labelledby="modal-math-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-math-title">Equations &amp; Model Reference</h2>
+            <p class="modal-subtitle">Discrete-time leaky random RNN · Sompolinsky–Abbott–Sussillo weight scaling</p>
+          </div>
+          <button id="btn-close-math" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </header>
+
+        <div class="math-body">
+          <div class="math-block">
+            <h3>1. Leaky State Update &amp; Alpha (α)</h3>
+            <div class="math-formula">
+              u<sub>i</sub>(t) = ∑<sub>j=1..N</sub> W<sub>ij</sub> h<sub>j</sub>(t) + I<sub>i</sub>(t) + σ ξ<sub>i</sub>(t)<br />
+              h<sub>i</sub>(t + 1) = (1 − α) · h<sub>i</sub>(t) + α · φ(u<sub>i</sub>(t))
+            </div>
+            <p>
+              At each discrete update step, the network computes the synaptic drive <strong>u<sub>i</sub>(t)</strong> and blends the previous state <strong>h<sub>i</sub>(t)</strong> with the newly activated state <strong>φ(u<sub>i</sub>(t))</strong> using <strong>α ∈ (0, 1]</strong>. At α = 1 each step replaces the state directly; smaller α smooths fluctuations over ~1/α steps. Because α is dimensionless (not tied to physical time), the simulator steps at the configured Update Rate (Hz) under the hood and renders snapshots as your display catches up.
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>2. Weight Matrix Scale G &amp; Spectral Radius ρ(W)</h3>
+            <div class="math-formula">
+              W<sub>ij</sub> ~ 𝒩(0, G² / [p(N − 1)]) with prob p = 1 − sparsity, &nbsp; W<sub>ii</sub> = 0 &nbsp;⇒&nbsp; ∑<sub>j</sub> Var(W<sub>ij</sub>) = G², &nbsp; ρ(W) ≈ G
+            </div>
+            <p>
+              <strong>G</strong> sets the scale of the recurrent weight matrix <strong>W</strong> itself (not an output gain). By Girko's Circular Law (Sompolinsky et al., 1988; Sussillo &amp; Abbott, 2009), the eigenvalues λ<sub>k</sub> of W fill the complex disk of radius <strong>G</strong>, so the spectral radius satisfies <strong>ρ(W) ≈ G</strong> independent of N and sparsity. Linearizing around h = 0 for tanh gives Jacobian eigenvalues μ<sub>k</sub> = (1 − α) + α λ<sub>k</sub>: for every α ∈ (0, 1], <strong>G &lt; 1</strong> decays to zero, <strong>G ≈ 1</strong> sits at the critical edge of chaos, and <strong>G &gt; 1</strong> produces self-sustained chaos.
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>3. Execution &amp; Spatial Layout</h3>
+            <p>
+              Updates execute in Rust/WebAssembly (compiled with SIMD128) in a single matrix–vector multiply per step, automatically switching between row-major Dense matrices and Compressed Sparse Row (<strong>CSR</strong>) storage when sparsity ≥ 45%. Neurons sit inside the unit disk via Vogel's golden-angle spiral.
+            </p>
+          </div>
+
+          <div class="math-block">
+            <h3>4. Keyboard Shortcuts</h3>
+            <div class="hotkey-grid">
+              <span><kbd>1</kbd> <kbd>H</kbd> <kbd>W</kbd> Circle / Heatmap / Weights</span>
+              <span><kbd>Space</kbd> Play / Pause · <kbd>S</kbd> Single step</span>
+              <span><kbd>C</kbd> Camera · <kbd>M</kbd> Mute audio</span>
+              <span><kbd>[</kbd> Parameters · <kbd>]</kbd> Inspector</span>
+              <span><kbd>N</kbd> New network · <kbd>Ctrl+S</kbd> Save</span>
+              <span><kbd>E</kbd> Equations · <kbd>?</kbd> Guide · <kbd>Esc</kbd> Close</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Help & Guide Modal (?) ────────────────────────────────────────── -->
+    <div id="modal-help-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-guide" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+        <header class="modal-header">
+          <div>
+            <h2 id="modal-help-title">RNN Observatory Guide</h2>
+            <p class="modal-subtitle">Random recurrent neural networks, interactive tools &amp; key literature</p>
+          </div>
+          <button id="btn-close-help" class="icon-btn" type="button" aria-label="Close guide">✕</button>
+        </header>
+
+        <div class="help-body">
+          <section class="help-section">
+            <h3>What Are Random Recurrent Neural Networks?</h3>
+            <p>
+              In a <strong>random recurrent neural network (RNN)</strong>, every neuron receives weighted feedback from many other neurons through a randomly drawn synaptic weight matrix <strong>W</strong>, feeding its own activity back into the circuit step after step. Unlike feedforward networks that map an input straight to an output, recurrent feedback lets a population sustain internal activity and hold a fading memory of past inputs.
+            </p>
+            <p>
+              A single macroscopic scale parameter—the synaptic weight scale <strong>G</strong> (approximately the spectral radius ρ(W))—drives a sharp dynamical phase transition. For <strong>G &lt; 1</strong>, perturbations decay to silence; near <strong>G ≈ 1</strong> (the <em>edge of chaos</em>), activity reverberates across long timescales; and for <strong>G &gt; 1</strong>, the network enters self-sustained deterministic chaos.
+            </p>
+            <p>
+              <strong>What they are used for:</strong> In computational neuroscience, random RNNs are a canonical model for spontaneous cortical variability, working memory, motor pattern generation, and how sensory drive interacts with ongoing brain dynamics. In machine learning and reservoir computing (Echo State Networks, Liquid State Machines, and FORCE learning), their high-dimensional transient dynamics provide a rich dynamical substrate from which simple readouts or feedback loops can learn temporal computations, time-series prediction, and motor control.
+            </p>
+          </section>
+
+          <section class="help-section">
+            <h3>Features &amp; Controls</h3>
+            <div class="feature-grid">
+              <div class="feature-item">
+                <strong>Inspect</strong>
+                <p>Click any neuron on the disk (or <kbd>Shift</kbd>+click up to 4) to plot live state <em>h(t)</em> or drive <em>u(t)</em> traces, inspect degree and statistics, or deliver targeted <strong>Poke +/−</strong> pulses.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Poke</strong>
+                <p>Click or drag across the disk to inject localized excitatory (<strong>+</strong>) or inhibitory (<strong>−</strong>) waves and watch perturbations propagate or fade depending on <strong>G</strong> and <strong>α</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Listen</strong>
+                <p>Attach live audio probes to individual neurons—each threshold crossing triggers a click, tone, ping, or pop, letting you hear population rhythms like an electrophysiology rig.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Circle · Heatmap · Weights</strong>
+                <p>Toggle between the Vogel-disk population layout and the <em>Neurons × Steps</em> heatmap from the bottom bar, or inspect the synaptic matrix <strong>W</strong> under <strong>More</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Parameters</strong>
+                <p>Adjust weight scale <strong>G</strong>, leaky blend <strong>α</strong>, noise <strong>σ</strong>, update rate, nonlinearity <strong>φ</strong>, and colormaps in real time, or trigger <strong>Perturb</strong>, <strong>Re-init</strong>, and <strong>Zero</strong>.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Camera Input</strong>
+                <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic or random projections. Hover pixels in the camera preview to highlight their target neurons.</p>
+              </div>
+            </div>
+            <div class="help-inline-actions">
+              <span class="mono-dim">Press <kbd>?</kbd> anytime to open this guide, <kbd>Space</kbd> to pause, or</span>
+              <button id="btn-help-open-math" class="mini-link-btn" type="button">view full Equations &amp; Math →</button>
+            </div>
+          </section>
+
+          <section class="help-section">
+            <h3>Selected References</h3>
+            <ol class="citation-list">
+              <li>
+                <strong>Sompolinsky, H., Crisanti, A., &amp; Sommers, H. J. (1988).</strong>
+                <em>Chaos in Random Neural Networks.</em>
+                <span>Physical Review Letters, 61(3), 259–262.</span>
+                <a href="https://doi.org/10.1103/PhysRevLett.61.259" target="_blank" rel="noopener noreferrer">doi:10.1103/PhysRevLett.61.259</a>
+                <span class="citation-note">— Mean-field theory establishing the transition from quiescence to deterministic chaos at G = 1.</span>
+              </li>
+              <li>
+                <strong>Sussillo, D., &amp; Abbott, L. F. (2009).</strong>
+                <em>Generating Coherent Patterns of Activity from Chaotic Neural Networks.</em>
+                <span>Neuron, 63(4), 544–557.</span>
+                <a href="https://doi.org/10.1016/j.neuron.2009.07.018" target="_blank" rel="noopener noreferrer">doi:10.1016/j.neuron.2009.07.018</a>
+                <span class="citation-note">— Introduces FORCE learning, harnessing chaotic random RNNs via feedback to generate coherent motor and cognitive patterns.</span>
+              </li>
+              <li>
+                <strong>Maass, W., Natschläger, T., &amp; Markram, H. (2002).</strong>
+                <em>Real-Time Computing Without Stable States: A New Framework for Neural Computation Based on Perturbations.</em>
+                <span>Neural Computation, 14(11), 2531–2560.</span>
+                <a href="https://doi.org/10.1162/089976602760407955" target="_blank" rel="noopener noreferrer">doi:10.1162/089976602760407955</a>
+                <span class="citation-note">— Liquid State Machines and reservoir computing: using transient perturbations in recurrent circuits as fading memory.</span>
+              </li>
+              <li>
+                <strong>Rajan, K., Abbott, L. F., &amp; Sompolinsky, H. (2010).</strong>
+                <em>Stimulus-Dependent Suppression of Chaos in Recurrent Neural Networks.</em>
+                <span>Physical Review E, 82(1), 011903.</span>
+                <a href="https://doi.org/10.1103/PhysRevE.82.011903" target="_blank" rel="noopener noreferrer">doi:10.1103/PhysRevE.82.011903</a>
+                <span class="citation-note">— Shows how external sensory inputs interact nonlinearly with ongoing chaos and can actively entrain the network.</span>
+              </li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
