@@ -583,17 +583,25 @@
         const nx = (clientX - rect.left - cx) / diskR;
         const ny = (clientY - rect.top - cy) / diskR;
         if (nx * nx + ny * ny > 1.05) return;
+        const target = 0.75 * sign;
         const r = 0.24;
         const r2 = r * r;
+        let bestIdx = -1;
+        let bestD2 = Infinity;
         for (let i = 0; i < N; i++) {
           const dx = xs[i] - nx;
           const dy = ys[i] - ny;
           const d2 = dx * dx + dy * dy;
           if (d2 <= r2 * 4) {
             const w = Math.exp(-d2 / (2 * r2));
-            h[i] = Math.max(-1, Math.min(1, h[i] + 3.2 * sign * w));
+            h[i] = Math.max(-1, Math.min(1, h[i] * (1 - w) + target * w));
+            if (d2 < bestD2) {
+              bestD2 = d2;
+              bestIdx = i;
+            }
           }
         }
+        if (bestIdx >= 0) h[bestIdx] = target;
         ripples.push({ nx, ny, t: performance.now(), pos: sign > 0 });
       }
 
