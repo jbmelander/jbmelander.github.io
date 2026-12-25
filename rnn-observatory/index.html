@@ -20,7 +20,7 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-De9W8_7Q.js"></script>
+  <script type="module" crossorigin src="./assets/index-D3pBwnDV.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CaD9QO5h.css">
 </head>
 <body>
@@ -209,7 +209,7 @@
               <span class="row-label">Activation φ</span>
               <div class="segmented compact-seg" role="group" aria-label="Activation nonlinearity">
                 <button type="button" class="seg-btn is-selected" data-nonlin="0">tanh</button>
-                <button type="button" class="seg-btn" data-nonlin="1">ReLU</button>
+                <button type="button" class="seg-btn" data-nonlin="1" title="Logistic sigmoid σ(u) = 1 / (1 + e⁻ᵘ) ∈ (0, 1)">sigmoid</button>
                 <button type="button" class="seg-btn" data-nonlin="2">2σ−1</button>
               </div>
             </div>
@@ -750,7 +750,7 @@
                   <label for="draft-nonlin">Activation φ(u)</label>
                   <select id="draft-nonlin" class="compact-select">
                     <option value="0">tanh(u)</option>
-                    <option value="1">ReLU(u)</option>
+                    <option value="1">sigmoid(u)</option>
                     <option value="2">2·σ(u) − 1</option>
                   </select>
                 </div>
