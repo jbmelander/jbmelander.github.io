@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-DsGWduOF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-3ZuhxCRV.css">
+  <script type="module" crossorigin src="./assets/index--ZaSBHiZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-GUd36ZT7.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -435,10 +435,10 @@
           <section class="panel-section">
             <h3 class="section-heading">Target Neurons</h3>
             <p class="drawer-helper">
-              Choose which neurons receive the rhythmic pulse. Purple rings mark +w, green mark −w.
+              Choose which neurons receive the rhythmic pulse. Pick mode dims the disk and highlights targets in red.
             </p>
 
-            <button id="btn-metro-pick" class="metro-pick-btn" type="button" aria-pressed="false" title="Click or drag on the circle disk to add neurons (Shift+drag to remove)">
+            <button id="btn-metro-pick" class="metro-pick-btn" type="button" aria-pressed="false" title="Click or drag on the circle disk to pick neurons (Shift+drag to remove)">
               <span id="metro-pick-label">Pick Neurons on Disk</span>
               <span id="metro-pick-state" class="mono-dim">OFF</span>
             </button>
@@ -495,6 +495,20 @@
             </select>
           </label>
           <span id="weight-stats-inline" class="mono-dim"></span>
+        </div>
+
+        <!-- Reusable Disk Neuron Picker Sub-bar -->
+        <div class="view-subbar picker-subbar" id="toolbar-picker" hidden aria-label="Neuron picking controls">
+          <div class="picker-status">
+            <span class="picker-dot" aria-hidden="true"></span>
+            <span id="picker-title" class="picker-title">Picking neurons</span>
+            <span id="picker-count" class="mono-dim">0 / 400</span>
+          </div>
+          <div class="picker-actions">
+            <button id="btn-picker-all" class="mini-btn" type="button">All</button>
+            <button id="btn-picker-none" class="mini-btn" type="button">None</button>
+            <button id="btn-picker-done" class="mini-btn picker-done-btn" type="button">Done</button>
+          </div>
         </div>
 
         <!-- Full-Stage Interactive Canvases -->
