@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-CQBurtcO.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DSuuvAcs.css">
+  <script type="module" crossorigin src="./assets/index-C37D9lYz.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C_b2Wlur.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -325,11 +325,45 @@
               <input id="slider-wc-gain" type="range" min="0" max="6" step="0.05" value="3.5" />
             </div>
 
-            <div class="control-row">
-              <span class="row-label">Mapping</span>
-              <div class="segmented compact-seg" role="group" aria-label="Pixel-to-neuron mapping">
-                <button type="button" class="seg-btn is-selected" data-wc-map="0">Retinotopic</button>
-                <button type="button" class="seg-btn" data-wc-map="1">Random</button>
+            <div class="checkbox-pair">
+              <label class="inline-check">
+                <input id="toggle-wc-signed" type="checkbox" />
+                <span>Signed (±)</span>
+              </label>
+              <label class="inline-check">
+                <input id="toggle-wc-mirror" type="checkbox" checked />
+                <span>Mirror</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="target-header-row">
+              <h3 class="section-heading">Target Neurons</h3>
+              <span id="webcam-target-count" class="mono-dim">All (400)</span>
+            </div>
+
+            <div class="segmented full-seg" role="group" aria-label="Camera target neuron mapping">
+              <button type="button" class="seg-btn is-selected" data-wc-target-mode="retinotopic">Retinotopic</button>
+              <button type="button" class="seg-btn" data-wc-target-mode="random">Random</button>
+              <button type="button" class="seg-btn" data-wc-target-mode="pick">Pick</button>
+            </div>
+
+            <p id="webcam-target-helper" class="drawer-helper">
+              Maps each pixel spatially to its nearest neurons across the disk.
+            </p>
+
+            <div id="webcam-pick-controls" class="webcam-pick-controls" hidden>
+              <button id="btn-webcam-pick" class="metro-pick-btn" type="button" aria-pressed="false" title="Click or drag on the circle disk to pick camera target neurons (Shift+drag to remove)">
+                <span>Pick Neurons on Disk</span>
+                <span id="webcam-pick-state" class="mono-dim">OFF</span>
+              </button>
+
+              <div class="metro-subset-grid" role="group" aria-label="Quick camera neuron subset selection">
+                <button id="btn-wc-all" class="ghost-btn compact-btn" type="button">All</button>
+                <button id="btn-wc-50" class="ghost-btn compact-btn" type="button">50%</button>
+                <button id="btn-wc-25" class="ghost-btn compact-btn" type="button">25%</button>
+                <button id="btn-wc-none" class="ghost-btn compact-btn" type="button">None</button>
               </div>
             </div>
 
@@ -349,39 +383,6 @@
                 <output id="val-wc-k" for="slider-wc-k">4</output>
               </div>
               <input id="slider-wc-k" type="range" min="1" max="24" step="1" value="4" />
-            </div>
-
-            <div class="checkbox-pair">
-              <label class="inline-check">
-                <input id="toggle-wc-signed" type="checkbox" />
-                <span>Signed (±)</span>
-              </label>
-              <label class="inline-check">
-                <input id="toggle-wc-mirror" type="checkbox" checked />
-                <span>Mirror</span>
-              </label>
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <div class="target-header-row">
-              <h3 class="section-heading">Target Neurons</h3>
-              <span id="webcam-target-count" class="mono-dim">400 / 400 selected</span>
-            </div>
-            <p class="drawer-helper">
-              Restrict webcam input to selected neurons. Pick mode dims the disk and highlights targets in red.
-            </p>
-
-            <button id="btn-webcam-pick" class="metro-pick-btn" type="button" aria-pressed="false" title="Click or drag on the circle disk to pick camera target neurons (Shift+drag to remove)">
-              <span>Pick Neurons on Disk</span>
-              <span id="webcam-pick-state" class="mono-dim">OFF</span>
-            </button>
-
-            <div class="metro-subset-grid" role="group" aria-label="Quick camera neuron subset selection">
-              <button id="btn-wc-all" class="ghost-btn compact-btn" type="button">All</button>
-              <button id="btn-wc-50" class="ghost-btn compact-btn" type="button">50%</button>
-              <button id="btn-wc-25" class="ghost-btn compact-btn" type="button">25%</button>
-              <button id="btn-wc-none" class="ghost-btn compact-btn" type="button">None</button>
             </div>
           </section>
         </div>
@@ -1092,7 +1093,7 @@
               </div>
               <div class="feature-item">
                 <strong>Camera Input</strong>
-                <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic or random projections. Hover pixels in the camera preview to highlight their target neurons.</p>
+                <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic, random, or hand-picked disk projections. Hover pixels in the camera preview to highlight their target neurons.</p>
               </div>
             </div>
             <div class="help-inline-actions">
