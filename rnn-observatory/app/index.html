@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-D9128bkd.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C7KOgipj.css">
+  <script type="module" crossorigin src="./assets/index-D1Rueurq.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bxyo1Ryq.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -129,6 +129,10 @@
             <button id="btn-view-weights" class="popover-item" type="button" role="menuitem" data-view="weights">
               <span>Weight Matrix (W)</span>
               <kbd>W</kbd>
+            </button>
+            <button id="btn-menu-keymap" class="popover-item" type="button" role="menuitem">
+              <span>Keymap Instrument…</span>
+              <kbd>K</kbd>
             </button>
             <div class="popover-divider"></div>
             <button id="btn-new-network" class="popover-item" type="button" role="menuitem">
@@ -551,6 +555,117 @@
                 <button type="button" class="seg-btn is-selected" data-poke-falloff="gaussian">Gaussian</button>
                 <button type="button" class="seg-btn" data-poke-falloff="uniform">Uniform</button>
               </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Left Docked Pane: Keymap Instrument (Bottom Sheet on mobile) -->
+      <aside class="dock-pane pane-left" id="drawer-keymap" aria-label="Keymap instrument controls" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="drawer-header">
+          <div class="drawer-title-row">
+            <h2>Keymap</h2>
+          </div>
+          <button class="icon-btn drawer-close" type="button" data-close-drawer="keymap" aria-label="Close keymap menu">✕</button>
+        </header>
+
+        <div class="drawer-scroll">
+          <section class="panel-section">
+            <p class="drawer-helper">
+              Bind neuron sets to keyboard keys with scaled random weights and play the network like an instrument.
+            </p>
+
+            <button id="btn-toggle-keymap" class="webcam-btn keymap-btn" type="button" aria-pressed="false" title="Enable or disable live keyboard playback">
+              <span class="webcam-btn-left">
+                <span id="keymap-dot" class="webcam-dot" aria-hidden="true">●</span>
+                <span id="keymap-btn-label">Enable Keymaps</span>
+              </span>
+              <span id="keymap-mode-tag" class="mono-dim">OFF</span>
+            </button>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-keymap-gain">Master Gain g<sub>in</sub></label>
+                <output id="val-keymap-gain" for="slider-keymap-gain">2.00</output>
+              </div>
+              <input id="slider-keymap-gain" type="range" min="0.1" max="8" step="0.05" value="2.0" />
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <!-- View A: Keymap List (Play / Overview) -->
+            <div id="keymap-list-view" class="keymap-editor-view">
+              <div class="target-header-row">
+                <h3 class="section-heading">Key Bindings</h3>
+                <span id="keymap-count" class="mono-dim">0 maps</span>
+              </div>
+
+              <div id="keymap-empty" class="keymap-empty">
+                <p class="drawer-helper">
+                  No key mappings yet. Create a custom neuron-to-key map or start with a 4-key home-row kit.
+                </p>
+                <button id="btn-keymap-new-empty" class="metro-pick-btn" type="button">
+                  <span>+ New Map</span>
+                  <span class="mono-dim">Map Mode</span>
+                </button>
+                <button id="btn-keymap-kit" class="ghost-btn compact-btn" type="button">
+                  Quick 4-Key Kit (A · S · D · F)
+                </button>
+              </div>
+
+              <div id="keymap-list" class="keymap-list" hidden></div>
+
+              <div id="keymap-list-actions" class="keymap-action-pair" hidden>
+                <button id="btn-keymap-new" class="ghost-btn compact-btn" type="button">+ New Map</button>
+                <button id="btn-keymap-clear" class="ghost-btn compact-btn" type="button">Clear</button>
+              </div>
+            </div>
+
+            <!-- View B: Map Mode Editor (Create / Edit Single Mapping) -->
+            <div id="keymap-editor-view" class="keymap-editor-view" hidden>
+              <div class="target-header-row">
+                <h3 id="keymap-editor-title" class="section-heading">Map Mode</h3>
+                <span id="keymap-edit-count" class="mono-dim">0 / 400 selected</span>
+              </div>
+
+              <div class="control-row">
+                <span class="row-label">Key</span>
+                <button id="btn-keymap-bind" class="keymap-bind-btn" type="button" title="Click and press any letter or number key">
+                  <span id="keymap-bind-label">A</span>
+                </button>
+              </div>
+              <div id="keymap-bind-error" class="inline-error" hidden></div>
+
+              <button id="btn-keymap-pick" class="metro-pick-btn" type="button" aria-pressed="false" title="Click or drag on the disk to pick neurons for this key (Shift+drag to remove)">
+                <span>Pick Neurons on Disk</span>
+                <span id="keymap-pick-state" class="mono-dim">OFF</span>
+              </button>
+
+              <div class="metro-subset-grid" role="group" aria-label="Quick neuron subset for keymap">
+                <button id="btn-km-25" class="ghost-btn compact-btn" type="button">25%</button>
+                <button id="btn-km-10" class="ghost-btn compact-btn" type="button">10%</button>
+                <button id="btn-km-5" class="ghost-btn compact-btn" type="button">5%</button>
+                <button id="btn-km-none" class="ghost-btn compact-btn" type="button">None</button>
+              </div>
+
+              <div class="control-row">
+                <span class="row-label">Trigger</span>
+                <div class="segmented compact-seg" role="group" aria-label="Keymap trigger mode">
+                  <button type="button" class="seg-btn is-selected" data-km-trigger="hold">Hold</button>
+                  <button type="button" class="seg-btn" data-km-trigger="pulse">Pulse</button>
+                </div>
+              </div>
+
+              <div class="checkbox-pair">
+                <label class="inline-check" title="Signed Gaussian weights (±) vs non-negative (+)">
+                  <input id="toggle-km-signed" type="checkbox" checked />
+                  <span>Signed (±)</span>
+                </label>
+                <button id="btn-km-resample" class="mini-btn" type="button" title="Draw fresh random weights for this key">Resample W</button>
+              </div>
+
+              <button id="btn-keymap-done" class="keymap-done-btn" type="button">Done Mapping</button>
             </div>
           </section>
         </div>
@@ -1186,6 +1301,10 @@
               <div class="feature-item">
                 <strong>Camera Input</strong>
                 <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic, random, or hand-picked disk projections. Hover pixels in the camera preview to highlight their target neurons.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Keymap Instrument</strong>
+                <p>Click the lower-left keyboard badge (or <kbd>K</kbd>) to bind custom neuron subsets to keyboard keys with scaled random weights. Toggle Keymaps ON to play polyphonic hold or pulse inputs; maps save with snapshots.</p>
               </div>
             </div>
             <div class="help-inline-actions">
