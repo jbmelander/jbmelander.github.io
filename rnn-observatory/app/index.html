@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-CFJmO9lq.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C_b2Wlur.css">
+  <script type="module" crossorigin src="./assets/index-D9128bkd.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C7KOgipj.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -483,6 +483,79 @@
         </div>
       </aside>
 
+      <!-- Left Docked Pane: Poke Controls (Bottom Sheet on mobile) -->
+      <aside class="dock-pane pane-left" id="drawer-poke" aria-label="Poke stimulus controls" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="drawer-header">
+          <div class="drawer-title-row">
+            <h2>Poke</h2>
+          </div>
+          <button class="icon-btn drawer-close" type="button" data-close-drawer="poke" aria-label="Close poke menu">✕</button>
+        </header>
+
+        <div class="drawer-scroll">
+          <section class="panel-section">
+            <p id="poke-mode-helper" class="drawer-helper">
+              Click the disk to inject a single-step perturbation. Hold Shift to invert polarity.
+            </p>
+
+            <div class="control-row">
+              <span class="row-label">Trigger</span>
+              <div class="segmented compact-seg" role="group" aria-label="Poke trigger mode">
+                <button type="button" class="seg-btn is-selected" data-poke-trigger="click">Click</button>
+                <button type="button" class="seg-btn" data-poke-trigger="hold">Hold</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <span class="row-label">Polarity</span>
+              <div class="segmented compact-seg" role="group" aria-label="Poke polarity">
+                <button type="button" class="seg-btn is-selected" data-poke-sign="pos">+ Excite</button>
+                <button type="button" class="seg-btn" data-poke-sign="neg">− Inhibit</button>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-poke-strength">Strength</label>
+                <output id="val-poke-strength" for="slider-poke-strength">100%</output>
+              </div>
+              <input id="slider-poke-strength" type="range" min="0.05" max="1" step="0.05" value="1" />
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="target-header-row">
+              <h3 class="section-heading">Spatial Footprint</h3>
+              <span id="poke-impact-est" class="mono-dim">~17 neurons</span>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slider-poke-radius">Radius</label>
+                <output id="val-poke-radius" for="slider-poke-radius">0.20</output>
+              </div>
+              <input id="slider-poke-radius" type="range" min="0" max="0.60" step="0.02" value="0.20" />
+            </div>
+
+            <div class="metro-subset-grid" role="group" aria-label="Poke radius presets">
+              <button class="ghost-btn compact-btn" type="button" data-poke-radius="0">Single</button>
+              <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.14">Tight</button>
+              <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.24">Med</button>
+              <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.45">Wide</button>
+            </div>
+
+            <div id="poke-falloff-row" class="control-row">
+              <span class="row-label">Falloff</span>
+              <div class="segmented compact-seg" role="group" aria-label="Poke spatial falloff">
+                <button type="button" class="seg-btn is-selected" data-poke-falloff="gaussian">Gaussian</button>
+                <button type="button" class="seg-btn" data-poke-falloff="uniform">Uniform</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
       <!-- ── Center Stage (Dedicated Sub-bar + Canvas + Dock + Footer) ───── -->
       <section class="stage-center" id="stage-center" aria-label="Primary network viewport">
         <!-- Dedicated Top Sub-bar (only shown for Heatmap or Weights views) -->
@@ -561,9 +634,28 @@
               </button>
 
               <div class="poke-control-wrap">
-                <div id="poke-polarity-pill" class="polarity-pill" role="group" aria-label="Poke polarity" hidden>
-                  <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory pulse (+)">+</button>
-                  <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory pulse (−)">−</button>
+                <div id="poke-quick-bar" class="polarity-pill poke-quick-bar" role="group" aria-label="Quick poke controls" hidden>
+                  <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory poke (+)">+</button>
+                  <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory poke (−)">−</button>
+                  <button id="btn-poke-trigger-quick" type="button" class="poke-quick-mode" title="Toggle between single-click pulse and hold-until-release clamp">Click</button>
+                  <button
+                    id="btn-poke-drawer"
+                    type="button"
+                    class="pol-btn poke-tune-btn"
+                    aria-expanded="false"
+                    aria-controls="drawer-poke"
+                    title="Open Poke options (strength, radius, falloff)"
+                    aria-label="Open Poke options"
+                  >
+                    <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
+                      <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
+                      <rect x="4.5" y="3" width="2.6" height="3" fill="#0c0c0f" />
+                      <line x1="2.5" y1="8.5" x2="13.5" y2="8.5" />
+                      <rect x="9" y="7" width="2.6" height="3" fill="#0c0c0f" />
+                      <line x1="2.5" y1="12.5" x2="13.5" y2="12.5" />
+                      <rect x="6" y="11" width="2.6" height="3" fill="#0c0c0f" />
+                    </svg>
+                  </button>
                 </div>
                 <button
                   id="mode-poke"
@@ -1077,7 +1169,7 @@
               </div>
               <div class="feature-item">
                 <strong>Poke</strong>
-                <p>Click or drag across the disk to inject localized excitatory (<strong>+</strong>) or inhibitory (<strong>−</strong>) waves and watch perturbations propagate or fade depending on <strong>G</strong> and <strong>α</strong>.</p>
+                <p>Inject excitatory (<strong>+</strong>) or inhibitory (<strong>−</strong>) perturbations as a single-click pulse or hold-until-release clamp. Tune strength, radius (single neuron to wide region), and Gaussian or uniform falloff.</p>
               </div>
               <div class="feature-item">
                 <strong>Listen</strong>
