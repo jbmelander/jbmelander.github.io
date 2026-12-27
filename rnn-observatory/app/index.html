@@ -20,7 +20,7 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-CAJdW_pG.js"></script>
+  <script type="module" crossorigin src="./assets/index-BlrTqEix.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-C-cp0hCO.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
         <div class="brand">
           <h1 class="brand-title">RNN Observatory</h1>
         </div>
-        <button id="btn-network-pill" class="net-badge" type="button" title="Configure or create a new network (N)">
+        <button id="btn-network-pill" class="net-badge" type="button" title="Configure or create a new network">
           <span id="net-name">RNN-01</span>
           <span class="sep">·</span>
           <span id="net-n">N=400</span>
@@ -41,11 +41,11 @@
 
       <div class="topbar-right">
         <div class="transport-group" role="group" aria-label="Simulation transport">
-          <button id="btn-play-pause" class="topbar-btn is-playing" type="button" title="Play / Pause (Space)">
+          <button id="btn-play-pause" class="topbar-btn is-playing" type="button" title="Play / Pause">
             <span class="transport-icon" id="play-icon" aria-hidden="true">❚❚</span>
             <span id="play-label" class="btn-text-desktop">Pause</span>
           </button>
-          <button id="btn-step" class="topbar-btn transport-step-btn" type="button" title="Single update step (S)" aria-label="Single update step">
+          <button id="btn-step" class="topbar-btn transport-step-btn" type="button" title="Single update step" aria-label="Single update step">
             <span class="transport-icon" aria-hidden="true">⇥</span>
             <span class="btn-text-desktop">Step</span>
           </button>
@@ -57,7 +57,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="drawer-params"
-          title="Network parameters: Weight Scale (G), Alpha (α), Noise, Engine ([)"
+          title="Network parameters: Weight Scale (G), Alpha (α), Noise, Engine"
         >
           <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
             <line x1="2" y1="4" x2="14" y2="4" />
@@ -77,7 +77,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="drawer-camera"
-          title="Webcam external input (C)"
+          title="Webcam external input"
         >
           <span id="topbar-cam-dot" class="status-dot" hidden aria-hidden="true"></span>
           <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
@@ -94,7 +94,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="drawer-metronome"
-          title="Metronome rhythmic binary input (B)"
+          title="Metronome rhythmic binary input"
         >
           <span id="topbar-metro-dot" class="status-dot" hidden aria-hidden="true"></span>
           <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
@@ -128,24 +128,19 @@
           <div id="popover-more" class="popover-menu" role="menu" hidden>
             <button id="btn-view-weights" class="popover-item" type="button" role="menuitem" data-view="weights">
               <span>Weight Matrix (W)</span>
-              <kbd>W</kbd>
             </button>
             <button id="btn-menu-keymap" class="popover-item" type="button" role="menuitem">
               <span>Keymap Instrument…</span>
-              <kbd>K</kbd>
             </button>
             <div class="popover-divider"></div>
             <button id="btn-new-network" class="popover-item" type="button" role="menuitem">
               <span>New Network…</span>
-              <kbd>N</kbd>
             </button>
             <button id="btn-storage" class="popover-item" type="button" role="menuitem">
               <span>Save / Load…</span>
-              <kbd>⌘S</kbd>
             </button>
             <button id="btn-math" class="popover-item" type="button" role="menuitem">
               <span>Equations &amp; Math</span>
-              <kbd>E</kbd>
             </button>
           </div>
         </div>
@@ -291,12 +286,11 @@
               Drive neurons live with motion, contrast, or brightness from your webcam.
             </p>
 
-            <button id="btn-toggle-webcam" class="webcam-btn" type="button" title="Toggle browser webcam input (C)">
+            <button id="btn-toggle-webcam" class="webcam-btn" type="button" title="Toggle browser webcam input">
               <span class="webcam-btn-left">
                 <span id="webcam-dot" class="webcam-dot" aria-hidden="true">●</span>
                 <span id="webcam-btn-label">Start Webcam</span>
               </span>
-              <kbd>C</kbd>
             </button>
 
             <div id="webcam-error" class="inline-error" hidden></div>
@@ -408,12 +402,11 @@
               Pulse a binary input at a fixed BPM into selected neurons through scaled random weights.
             </p>
 
-            <button id="btn-toggle-metronome" class="webcam-btn" type="button" title="Start / stop metronome pulse (B)">
+            <button id="btn-toggle-metronome" class="webcam-btn" type="button" title="Start / stop metronome pulse">
               <span class="webcam-btn-left">
                 <span id="metro-dot" class="webcam-dot" aria-hidden="true">●</span>
                 <span id="metro-btn-label">Start Metronome</span>
               </span>
-              <kbd>B</kbd>
             </button>
 
             <div class="metro-status-row">
@@ -809,7 +802,7 @@
                 id="btn-mute"
                 class="dock-icon-btn"
                 type="button"
-                title="Mute / unmute audio readout (M)"
+                title="Mute / unmute audio readout"
                 aria-label="Mute or unmute audio"
                 aria-pressed="false"
                 hidden
@@ -825,7 +818,7 @@
                 aria-selected="true"
                 class="view-toggle-btn is-selected"
                 data-view="circle"
-                title="Circular disk view (1)"
+                title="Circular disk view"
               >
                 <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
                   <circle cx="8" cy="8" r="5.5" />
@@ -841,7 +834,7 @@
                 aria-selected="false"
                 class="view-toggle-btn"
                 data-view="heatmap"
-                title="Neurons × Steps activity heatmap (H)"
+                title="Neurons × Steps activity heatmap"
               >
                 <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
                   <rect x="2.2" y="3" width="11.6" height="10" />
@@ -874,7 +867,7 @@
           id="btn-help"
           class="help-corner-btn"
           type="button"
-          title="About RNN Observatory &amp; feature guide (?)"
+          title="About RNN Observatory &amp; feature guide"
           aria-label="About RNN Observatory and feature guide"
           aria-haspopup="dialog"
           aria-controls="modal-help-backdrop"
@@ -1249,18 +1242,6 @@
               Updates execute in Rust/WebAssembly (compiled with SIMD128) in a single matrix–vector multiply per step, automatically switching between row-major Dense matrices and Compressed Sparse Row (<strong>CSR</strong>) storage when sparsity ≥ 45%. Neurons sit inside the unit disk via Vogel's golden-angle spiral.
             </p>
           </div>
-
-          <div class="math-block">
-            <h3>4. Keyboard Shortcuts</h3>
-            <div class="hotkey-grid">
-              <span><kbd>1</kbd> <kbd>H</kbd> <kbd>W</kbd> Circle / Heatmap / Weights</span>
-              <span><kbd>Space</kbd> Play / Pause · <kbd>S</kbd> Single step</span>
-              <span><kbd>C</kbd> Camera · <kbd>M</kbd> Mute audio</span>
-              <span><kbd>[</kbd> Parameters · <kbd>]</kbd> Inspector</span>
-              <span><kbd>N</kbd> New network · <kbd>Ctrl+S</kbd> Save</span>
-              <span><kbd>E</kbd> Equations · <kbd>?</kbd> Guide · <kbd>Esc</kbd> Close</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -1319,11 +1300,11 @@
               </div>
               <div class="feature-item">
                 <strong>Keymap Instrument</strong>
-                <p>Click the lower-left keyboard badge (or <kbd>K</kbd>) to bind custom neuron subsets to keyboard keys with scaled random weights. Toggle Keymaps ON to play polyphonic hold or pulse inputs; maps save with snapshots.</p>
+                <p>Click the lower-left keyboard badge (or open <strong>More → Keymap Instrument</strong>) to bind custom neuron subsets to keyboard keys with scaled random weights. Toggle Keymaps ON to play polyphonic hold or pulse inputs; maps save with snapshots.</p>
               </div>
             </div>
             <div class="help-inline-actions">
-              <span class="mono-dim">Press <kbd>?</kbd> anytime to open this guide, <kbd>Space</kbd> to pause, or</span>
+              <span class="mono-dim">Use the bottom-right <strong>?</strong> button anytime to reopen this guide, or</span>
               <button id="btn-help-open-math" class="mini-link-btn" type="button">view full Equations &amp; Math →</button>
             </div>
           </section>
