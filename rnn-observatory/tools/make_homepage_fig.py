@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the homepage schematic (rnn_observatory_fig.png, 1200x800).
 
-Clean, restrained scientific figure on a white background featuring the exact
+Clean, restrained scientific figure on a pure black background featuring the exact
 simulated sparse Gaussian chaotic tanh RNN from make_specimen.py
 (N=1600, p=0.10, G=1.45, alpha=0.25, seed=1988, PC1-PC2 phase-ordered Vogel
 shells, nonlinear |h|^2.5 green-black-purple colormap) paired with the exact
@@ -225,10 +225,10 @@ def main():
         *[f"    {s}" for s in grad_stops],
         "  </linearGradient>",
         "</defs>",
-        f'<rect width="{W}" height="{H_IMG}" fill="#ffffff"/>',
+        f'<rect width="{W}" height="{H_IMG}" fill="#000000"/>',
         # Black circular disk
         f'<circle cx="{CX}" cy="{CY}" r="{DISK_R}" fill="#050507"/>',
-        f'<circle cx="{CX}" cy="{CY}" r="{DISK_R}" fill="none" stroke="#18181d" stroke-width="2.2"/>',
+        f'<circle cx="{CX}" cy="{CY}" r="{DISK_R}" fill="none" stroke="#2d2d36" stroke-width="2.0"/>',
     ]
 
     # Genuine simulated neurons (matching make_specimen.py layout & colormap)
@@ -246,7 +246,7 @@ def main():
         )
         visible += 1
 
-    # White ring around probed neuron + crisp leader (white inside disk, dark outside)
+    # Highlight ring around probed neuron + crisp dashed leader
     if leader_y == probe_y:
         outer_pts = f"{disk_edge_x:.1f},{probe_y:.1f} {AX_L:.1f},{probe_y:.1f} {AX_L:.1f},{trace_y0:.1f}"
     else:
@@ -257,32 +257,32 @@ def main():
         )
 
     svg.extend([
-        f'<circle cx="{probe_x:.1f}" cy="{probe_y:.1f}" r="{ring_r:.1f}" fill="none" stroke="#ffffff" stroke-width="2.6"/>',
+        f'<circle cx="{probe_x:.1f}" cy="{probe_y:.1f}" r="{ring_r:.1f}" fill="none" stroke="#f0f0f3" stroke-width="2.6"/>',
         f'<line x1="{probe_x + ring_r:.1f}" y1="{probe_y:.1f}" x2="{disk_edge_x:.1f}" y2="{probe_y:.1f}" '
-        f'stroke="rgba(255,255,255,0.85)" stroke-width="2.0" stroke-dasharray="5 5"/>',
-        f'<polyline points="{outer_pts}" fill="none" stroke="#18181d" stroke-width="2.0" stroke-dasharray="5 5"/>',
-        f'<circle cx="{AX_L:.1f}" cy="{trace_y0:.1f}" r="4.5" fill="#18181d"/>',
+        f'stroke="rgba(240,240,243,0.85)" stroke-width="2.0" stroke-dasharray="5 5"/>',
+        f'<polyline points="{outer_pts}" fill="none" stroke="#b4b4be" stroke-width="2.0" stroke-dasharray="5 5"/>',
+        f'<circle cx="{AX_L:.1f}" cy="{trace_y0:.1f}" r="4.5" fill="#f0f0f3"/>',
         # Minimal right-side trace axes (left/bottom spines + 0 reference)
-        f'<line x1="{AX_L}" y1="{AX_MID:.1f}" x2="{AX_R}" y2="{AX_MID:.1f}" stroke="#d6d8df" stroke-width="1.5"/>',
-        f'<line x1="{AX_L}" y1="{AX_T}" x2="{AX_L}" y2="{AX_B}" stroke="#18181d" stroke-width="2.2"/>',
-        f'<line x1="{AX_L}" y1="{AX_B}" x2="{AX_R}" y2="{AX_B}" stroke="#18181d" stroke-width="2.2"/>',
+        f'<line x1="{AX_L}" y1="{AX_MID:.1f}" x2="{AX_R}" y2="{AX_MID:.1f}" stroke="#222228" stroke-width="1.5"/>',
+        f'<line x1="{AX_L}" y1="{AX_T}" x2="{AX_L}" y2="{AX_B}" stroke="#363640" stroke-width="2.2"/>',
+        f'<line x1="{AX_L}" y1="{AX_B}" x2="{AX_R}" y2="{AX_B}" stroke="#363640" stroke-width="2.2"/>',
         # Ticks on Y axis (-1, 0, +1)
-        f'<line x1="{AX_L - 7}" y1="{AX_MID - AX_H_HALF:.1f}" x2="{AX_L}" y2="{AX_MID - AX_H_HALF:.1f}" stroke="#18181d" stroke-width="2"/>',
-        f'<line x1="{AX_L - 7}" y1="{AX_MID:.1f}" x2="{AX_L}" y2="{AX_MID:.1f}" stroke="#18181d" stroke-width="2"/>',
-        f'<line x1="{AX_L - 7}" y1="{AX_MID + AX_H_HALF:.1f}" x2="{AX_L}" y2="{AX_MID + AX_H_HALF:.1f}" stroke="#18181d" stroke-width="2"/>',
+        f'<line x1="{AX_L - 7}" y1="{AX_MID - AX_H_HALF:.1f}" x2="{AX_L}" y2="{AX_MID - AX_H_HALF:.1f}" stroke="#363640" stroke-width="2"/>',
+        f'<line x1="{AX_L - 7}" y1="{AX_MID:.1f}" x2="{AX_L}" y2="{AX_MID:.1f}" stroke="#363640" stroke-width="2"/>',
+        f'<line x1="{AX_L - 7}" y1="{AX_MID + AX_H_HALF:.1f}" x2="{AX_L}" y2="{AX_MID + AX_H_HALF:.1f}" stroke="#363640" stroke-width="2"/>',
         # Exact forward simulated trace curve
-        f'<path d="{trace_path}" fill="none" stroke="#141418" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>',
-        # Clean, understated labels
-        f'<text x="{AX_L - 14}" y="{AX_MID - AX_H_HALF + 7:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">+1</text>',
-        f'<text x="{AX_L - 14}" y="{AX_MID + 7:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">0</text>',
-        f'<text x="{AX_L - 14}" y="{AX_MID + AX_H_HALF + 7:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">−1</text>',
-        f'<text x="{AX_L}" y="{AX_T - 42:.1f}" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="500" fill="#141418">Unit activity h(t)</text>',
-        f'<text x="{(AX_L + AX_R) * 0.5:.1f}" y="{AX_B + 40:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#4a5060">Time</text>',
+        f'<path d="{trace_path}" fill="none" stroke="#f0f0f3" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>',
+        # Clean monospace labels matching launch page palette
+        f'<text x="{AX_L - 14}" y="{AX_MID - AX_H_HALF + 7:.1f}" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">+1</text>',
+        f'<text x="{AX_L - 14}" y="{AX_MID + 7:.1f}" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">0</text>',
+        f'<text x="{AX_L - 14}" y="{AX_MID + AX_H_HALF + 7:.1f}" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">−1</text>',
+        f'<text x="{AX_L}" y="{AX_T - 42:.1f}" font-family="DejaVu Sans Mono, monospace" font-size="22" font-weight="500" fill="#f0f0f3">Unit activity h(t)</text>',
+        f'<text x="{(AX_L + AX_R) * 0.5:.1f}" y="{AX_B + 40:.1f}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">Time</text>',
         # Nonlinear Green-Black-Purple scale bar
-        f'<rect x="{CB_X}" y="{CB_Y}" width="{CB_W}" height="{CB_H}" fill="url(#gp-scale)" stroke="#18181d" stroke-width="1.5"/>',
-        f'<text x="{CB_X}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">−1</text>',
-        f'<text x="{CB_X + CB_W * 0.5:.1f}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">0</text>',
-        f'<text x="{CB_X + CB_W:.1f}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#4a5060">+1</text>',
+        f'<rect x="{CB_X}" y="{CB_Y}" width="{CB_W}" height="{CB_H}" fill="url(#gp-scale)" stroke="#363640" stroke-width="1.5"/>',
+        f'<text x="{CB_X}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">−1</text>',
+        f'<text x="{CB_X + CB_W * 0.5:.1f}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">0</text>',
+        f'<text x="{CB_X + CB_W:.1f}" y="{CB_Y + CB_H + 28:.1f}" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="19" fill="#8b8b96">+1</text>',
         "</svg>",
     ])
 
