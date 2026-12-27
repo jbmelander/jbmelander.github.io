@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-D1Rueurq.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bxyo1Ryq.css">
+  <script type="module" crossorigin src="./assets/index-CAJdW_pG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C-cp0hCO.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -954,14 +954,27 @@
               </div>
 
               <div id="audio-probe-fields" class="audio-fields" hidden>
-                <div class="control-row">
+                <div class="voice-block">
                   <span class="row-label">Voice</span>
-                  <div class="segmented compact-seg" role="group" aria-label="Synthesizer voice">
-                    <button type="button" class="seg-btn is-selected" data-sound="click">Click</button>
+                  <div class="segmented voice-seg" role="group" aria-label="Synthesizer voice">
+                    <button type="button" class="seg-btn" data-sound="click">Click</button>
                     <button type="button" class="seg-btn" data-sound="tone">Tone</button>
                     <button type="button" class="seg-btn" data-sound="ping">Ping</button>
                     <button type="button" class="seg-btn" data-sound="pop">Pop</button>
+                    <button type="button" class="seg-btn is-selected" data-sound="sample">Sample</button>
                   </div>
+                </div>
+
+                <div id="audio-sample-panel" class="sample-panel" hidden>
+                  <div class="sample-panel-head">
+                    <span class="row-label">Sample</span>
+                    <button id="btn-upload-sample" class="mini-btn" type="button" title="Upload your own WAV, MP3, OGG, or M4A sound">
+                      + Upload
+                    </button>
+                    <input id="input-upload-sample" type="file" accept="audio/*" multiple hidden />
+                  </div>
+                  <div id="audio-upload-error" class="inline-error" hidden></div>
+                  <div id="audio-sample-grid" class="sample-grid" role="group" aria-label="Audio samples"></div>
                 </div>
 
                 <div class="control-row">
@@ -976,12 +989,12 @@
                 <div class="slider-field">
                   <div class="slider-head">
                     <label for="slider-probe-thresh">Threshold</label>
-                    <output id="val-probe-thresh" for="slider-probe-thresh">+0.55</output>
+                    <output id="val-probe-thresh" for="slider-probe-thresh">+0.52</output>
                   </div>
-                  <input id="slider-probe-thresh" type="range" min="-1.0" max="1.0" step="0.02" value="0.55" />
+                  <input id="slider-probe-thresh" type="range" min="-1.0" max="1.0" step="0.02" value="0.52" />
                 </div>
 
-                <div class="slider-field">
+                <div id="audio-pitch-field" class="slider-field">
                   <div class="slider-head">
                     <label for="slider-probe-freq">Pitch</label>
                     <output id="val-probe-freq" for="slider-probe-freq">440 Hz · A4</output>
@@ -990,6 +1003,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="active-probes-list" class="active-probes-list" hidden aria-label="Active audio probes"></div>
 
             <div class="active-probes-bar" id="active-probes-bar" hidden>
               <span id="active-probes-count" class="mono-dim">0 active probes</span>
@@ -1107,7 +1122,7 @@
                 <input id="draft-start-audio" type="checkbox" checked />
                 <span>Start with audio?</span>
               </label>
-              <span class="mono-dim">Em7 · E4 G4 B4 D5</span>
+              <span class="mono-dim">Kick · Snare · Hats</span>
             </div>
 
             <details class="advanced-disclosure">
@@ -1288,7 +1303,7 @@
               </div>
               <div class="feature-item">
                 <strong>Listen</strong>
-                <p>Attach live audio probes to individual neurons—each threshold crossing triggers a click, tone, ping, or pop, letting you hear population rhythms like an electrophysiology rig.</p>
+                <p>Attach live audio probes to individual neurons—each threshold crossing triggers built-in hip-hop drum samples (kick, snare, closed/open hi-hat), custom uploaded sounds, or synth voices (click, tone, ping, pop).</p>
               </div>
               <div class="feature-item">
                 <strong>Circle · Heatmap · Weights</strong>
