@@ -20,8 +20,8 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-B3_apuPA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C-cp0hCO.css">
+  <script type="module" crossorigin src="./assets/index-DKMdtsrn.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-2eYwNjXc.css">
 </head>
 <body>
   <div id="app" class="observatory-shell">
@@ -51,61 +51,6 @@
           </button>
         </div>
 
-        <button
-          id="btn-menu-params"
-          class="topbar-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="drawer-params"
-          title="Network parameters: Weight Scale (G), Alpha (α), Noise, Engine"
-        >
-          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" aria-hidden="true">
-            <line x1="2" y1="4" x2="14" y2="4" />
-            <rect x="4.5" y="2.4" width="3" height="3.2" fill="#08080a" />
-            <line x1="2" y1="8" x2="14" y2="8" />
-            <rect x="9.5" y="6.4" width="3" height="3.2" fill="#08080a" />
-            <line x1="2" y1="12" x2="14" y2="12" />
-            <rect x="3.5" y="10.4" width="3" height="3.2" fill="#08080a" />
-          </svg>
-          <span class="btn-label-full">Parameters</span>
-          <span class="btn-label-short">Params</span>
-        </button>
-
-        <button
-          id="btn-menu-camera"
-          class="topbar-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="drawer-camera"
-          title="Webcam external input"
-        >
-          <span id="topbar-cam-dot" class="status-dot" hidden aria-hidden="true"></span>
-          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-            <rect x="1.5" y="4" width="9.5" height="8" />
-            <path d="M11 6.7l3.5-2v6.6l-3.5-2" />
-          </svg>
-          <span class="btn-label-full">Camera</span>
-          <span class="btn-label-short">Cam</span>
-        </button>
-
-        <button
-          id="btn-menu-metronome"
-          class="topbar-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="drawer-metronome"
-          title="Metronome rhythmic binary input"
-        >
-          <span id="topbar-metro-dot" class="status-dot" hidden aria-hidden="true"></span>
-          <svg class="btn-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-            <polygon points="5.2,2.2 10.8,2.2 13,13.8 3,13.8" />
-            <line x1="8" y1="11.5" x2="12.2" y2="4.4" />
-            <circle cx="10.7" cy="6.9" r="1.1" fill="currentColor" stroke="none" />
-          </svg>
-          <span class="btn-label-full">Metronome</span>
-          <span class="btn-label-short">Beat</span>
-        </button>
-
         <div class="menu-anchor">
           <button
             id="btn-menu-more"
@@ -114,7 +59,7 @@
             aria-expanded="false"
             aria-controls="popover-more"
             aria-haspopup="menu"
-            title="Weight Matrix, New Network, Save/Load, Equations"
+            title="Views, Inputs, Parameters, New Network, Save/Load, Equations"
           >
             <svg class="btn-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <rect x="2.2" y="7" width="2" height="2" />
@@ -129,8 +74,21 @@
             <button id="btn-view-weights" class="popover-item" type="button" role="menuitem" data-view="weights">
               <span>Weight Matrix (W)</span>
             </button>
+            <div class="popover-divider"></div>
+            <button id="btn-more-params" class="popover-item" type="button" role="menuitem">
+              <span>Parameters…</span>
+            </button>
+            <button id="btn-more-camera" class="popover-item" type="button" role="menuitem">
+              <span>Camera Input…</span>
+              <span id="more-cam-dot" class="status-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="btn-more-metronome" class="popover-item" type="button" role="menuitem">
+              <span>Metronome…</span>
+              <span id="more-metro-dot" class="status-dot" hidden aria-hidden="true"></span>
+            </button>
             <button id="btn-menu-keymap" class="popover-item" type="button" role="menuitem">
               <span>Keymap Instrument…</span>
+              <span id="more-keymap-dot" class="status-dot" hidden aria-hidden="true"></span>
             </button>
             <div class="popover-divider"></div>
             <button id="btn-new-network" class="popover-item" type="button" role="menuitem">
@@ -1292,15 +1250,19 @@
               </div>
               <div class="feature-item">
                 <strong>Parameters</strong>
-                <p>Adjust weight scale <strong>G</strong>, leaky blend <strong>α</strong>, noise <strong>σ</strong>, update rate, nonlinearity <strong>φ</strong>, and colormaps in real time, or trigger <strong>Perturb</strong>, <strong>Re-init</strong>, and <strong>Zero</strong>.</p>
+                <p>Click the lower-right rotary dial badge (or open <strong>More → Parameters</strong>) to adjust weight scale <strong>G</strong>, leaky blend <strong>α</strong>, noise <strong>σ</strong>, update rate, nonlinearity <strong>φ</strong>, and colormaps in real time, or trigger <strong>Perturb</strong>, <strong>Re-init</strong>, and <strong>Zero</strong>. The dial needle tracks <strong>G</strong> live.</p>
               </div>
               <div class="feature-item">
                 <strong>Camera Input</strong>
-                <p>Stream live webcam motion, contrast, or brightness into the network via retinotopic, random, or hand-picked disk projections. Hover pixels in the camera preview to highlight their target neurons.</p>
+                <p>Click the upper-left camera badge (or <strong>More → Camera Input</strong>) to stream live webcam motion, contrast, or brightness into the network via retinotopic, random, or hand-picked disk projections.</p>
+              </div>
+              <div class="feature-item">
+                <strong>Metronome</strong>
+                <p>Click the upper-right metronome badge (or <strong>More → Metronome</strong>) to pulse a rhythmic binary drive at a chosen BPM and weight scale into selected target neurons.</p>
               </div>
               <div class="feature-item">
                 <strong>Keymap Instrument</strong>
-                <p>Click the lower-left keyboard badge (or open <strong>More → Keymap Instrument</strong>) to bind custom neuron subsets to keyboard keys with scaled random weights. Toggle Keymaps ON to play polyphonic hold or pulse inputs; maps save with snapshots.</p>
+                <p>Click the lower-left keyboard badge (or <strong>More → Keymap Instrument</strong>) to bind custom neuron subsets to keyboard keys with scaled random weights. Toggle Keymaps ON to play polyphonic hold or pulse inputs; maps save with snapshots.</p>
               </div>
             </div>
             <div class="help-inline-actions">
