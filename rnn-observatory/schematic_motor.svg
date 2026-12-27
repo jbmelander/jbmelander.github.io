@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" width="340" height="220" role="img" aria-label="Recurrent neural network ball updating continuously step by step like a running motor, with interactive controls entering on the left and live trace and audio readouts exiting on the right">
+  <rect width="340" height="220" fill="#000000"/>
+
+  <!-- Top motor step label -->
+  <text x="170" y="20" text-anchor="middle" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5" letter-spacing="1">STEP LOOP · t → t + 1</text>
+
+  <!-- Living active ball -->
+  <circle cx="170.0" cy="108.0" r="58.0" fill="#040406" stroke="#2d2d36" stroke-width="1.2"/>
+  <g><circle cx="173.9" cy="108.0" r="2.9" fill="#111116"/><circle cx="165.0" cy="112.6" r="2.9" fill="#9e45c4"/><circle cx="170.8" cy="99.3" r="2.9" fill="#6b2e86"/><circle cx="176.3" cy="116.2" r="2.9" fill="#0e5827"/><circle cx="158.4" cy="106.0" r="2.9" fill="#1aaf4f"/><circle cx="181.0" cy="101.0" r="2.9" fill="#111116"/><circle cx="166.3" cy="121.6" r="2.9" fill="#cb5afb"/><circle cx="163.0" cy="94.5" r="2.9" fill="#111116"/><circle cx="185.2" cy="113.5" r="2.9" fill="#1fcd5c"/><circle cx="154.2" cy="114.5" r="2.9" fill="#082d14"/><circle cx="177.6" cy="91.7" r="2.9" fill="#a649ce"/><circle cx="175.6" cy="125.9" r="2.9" fill="#55246c"/><circle cx="153.0" cy="98.2" r="2.9" fill="#137836"/><circle cx="189.9" cy="103.6" r="2.9" fill="#158a3e"/><circle cx="157.9" cy="125.3" r="2.9" fill="#461d5a"/><circle cx="167.2" cy="86.4" r="2.9" fill="#b14fdc"/><circle cx="187.2" cy="122.5" r="2.9" fill="#111116"/><circle cx="146.8" cy="109.0" r="2.9" fill="#1fd05e"/><circle cx="186.9" cy="91.2" r="2.9" fill="#111116"/><circle cx="168.9" cy="132.5" r="2.9" fill="#cb5afb"/><circle cx="153.9" cy="88.7" r="2.9" fill="#111116"/><circle cx="195.5" cy="111.4" r="2.9" fill="#1cb953"/><circle cx="148.4" cy="123.0" r="2.9" fill="#0b441e"/><circle cx="175.9" cy="81.8" r="2.9" fill="#8d3eb0"/><circle cx="183.6" cy="131.8" r="2.9" fill="#6c2f88"/><circle cx="143.3" cy="99.5" r="2.9" fill="#10632c"/><circle cx="195.9" cy="96.0" r="2.9" fill="#189c46"/><circle cx="158.8" cy="134.8" r="2.9" fill="#3a174a"/><circle cx="160.0" cy="80.2" r="2.9" fill="#bb53e8"/><circle cx="196.7" cy="122.0" r="2.9" fill="#111116"/><circle cx="140.4" cy="115.8" r="2.9" fill="#1fd25f"/><circle cx="186.8" cy="81.8" r="2.9" fill="#111116"/><circle cx="175.4" cy="139.1" r="2.9" fill="#c959f9"/><circle cx="144.6" cy="88.4" r="2.9" fill="#111116"/><circle cx="202.4" cy="105.3" r="2.9" fill="#1bb752"/><circle cx="147.6" cy="132.2" r="2.9" fill="#0b451f"/><circle cx="170.2" cy="74.5" r="2.9" fill="#8d3eb0"/><circle cx="192.8" cy="133.1" r="2.9" fill="#6b2e87"/><circle cx="135.8" cy="104.8" r="2.9" fill="#10652d"/><circle cx="197.8" cy="86.9" r="2.9" fill="#179945"/><circle cx="163.7" cy="142.7" r="2.9" fill="#3d194f"/><circle cx="151.0" cy="77.8" r="2.9" fill="#b751e3"/><circle cx="204.9" cy="117.6" r="2.9" fill="#111116"/><circle cx="137.5" cy="124.7" r="2.9" fill="#1fd15e"/><circle cx="182.9" cy="73.3" r="2.9" fill="#111116"/><circle cx="184.1" cy="142.6" r="2.9" fill="#cb5bfc"/><circle cx="135.8" cy="91.8" r="2.9" fill="#111116"/><circle cx="206.5" cy="96.7" r="2.9" fill="#1dbf56"/><circle cx="150.5" cy="141.3" r="2.9" fill="#0a3b1a"/><circle cx="161.8" cy="69.9" r="2.9" fill="#9943be"/><circle cx="202.1" cy="130.8" r="2.9" fill="#5e2876"/><circle cx="130.5" cy="112.9" r="2.9" fill="#127434"/><circle cx="196.0" cy="77.4" r="2.9" fill="#158a3e"/><circle cx="171.5" cy="148.5" r="2.9" fill="#4a1f5f"/><circle cx="141.3" cy="78.9" r="2.9" fill="#ab4cd4"/><circle cx="211.2" cy="110.1" r="2.9" fill="#082d14"/><circle cx="137.9" cy="134.5" r="2.9" fill="#1eca5b"/><circle cx="175.8" cy="66.4" r="2.9" fill="#111116"/><circle cx="194.0" cy="142.9" r="2.9" fill="#cd5bfe"/><circle cx="128.3" cy="98.4" r="2.9" fill="#111116"/><circle cx="207.5" cy="86.7" r="2.9" fill="#1eca5b"/><circle cx="156.6" cy="149.3" r="2.9" fill="#082d14"/><circle cx="151.8" cy="68.1" r="2.9" fill="#ab4cd5"/><circle cx="210.7" cy="125.3" r="2.9" fill="#4a1f5e"/><circle cx="128.0" cy="122.9" r="2.9" fill="#158b3e"/><circle cx="191.1" cy="68.4" r="2.9" fill="#127233"/><circle cx="181.3" cy="151.8" r="2.9" fill="#602979"/><circle cx="131.8" cy="83.2" r="2.9" fill="#9742bb"/><circle cx="215.3" cy="100.4" r="2.9" fill="#0a3e1b"/><circle cx="141.5" cy="144.4" r="2.9" fill="#1cbc55"/><circle cx="166.4" cy="61.6" r="2.9" fill="#111116"/><circle cx="204.3" cy="140.0" r="2.9" fill="#ca5afa"/><circle cx="122.8" cy="107.5" r="2.9" fill="#111116"/><circle cx="205.4" cy="76.2" r="2.9" fill="#1fd25f"/><circle cx="165.4" cy="155.6" r="2.9" fill="#111116"/><circle cx="141.1" cy="69.5" r="2.9" fill="#be54eb"/><circle cx="217.7" cy="116.9" r="2.9" fill="#351544"/><circle cx="128.6" cy="133.8" r="2.9" fill="#19a54a"/><circle cx="183.2" cy="60.7" r="2.9" fill="#0e5626"/><circle cx="192.4" cy="152.1" r="2.9" fill="#7c369b"/><circle cx="123.5" cy="90.5" r="2.9" fill="#7b359a"/><circle cx="216.4" cy="89.4" r="2.9" fill="#0e5727"/><circle cx="148.2" cy="153.4" r="2.9" fill="#19a44a"/><circle cx="155.3" cy="59.5" r="2.9" fill="#351545"/><circle cx="213.8" cy="134.0" r="2.9" fill="#bd54ea"/><circle cx="119.8" cy="118.5" r="2.9" fill="#111116"/><circle cx="200.1" cy="66.1" r="2.9" fill="#1fd25f"/><circle cx="176.2" cy="159.5" r="2.9" fill="#111116"/></g>
+
+  <!-- Opposing clockwise motor-cycle arcs around the ball (r=70) -->
+  <g fill="none" stroke-width="1.5">
+    <!-- Top clockwise arc (left-top to right-top) -->
+    <path d="M 118 61 A 70 70 0 0 1 222 61" stroke="#20d460"/>
+    <polygon points="227,66 222,55 215,62" fill="#20d460"/>
+    <!-- Bottom clockwise arc (right-bottom to left-bottom) -->
+    <path d="M 222 155 A 70 70 0 0 1 118 155" stroke="#ce5cff"/>
+    <polygon points="113,150 118,161 125,154" fill="#ce5cff"/>
+  </g>
+
+  <!-- Left: Interact / Drive in -->
+  <g>
+    <text x="16" y="76" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9" font-weight="500">INTERACT</text>
+    <text x="16" y="89" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Poke · Keys</text>
+    <text x="16" y="100" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Beat · Cam</text>
+    <line x1="16" y1="112" x2="98" y2="112" stroke="#ef4444" stroke-width="1.5"/>
+    <polygon points="104,112 95,108 95,116" fill="#ef4444"/>
+    <!-- Small pulse glyph under arrow -->
+    <path d="M18,131 L28,131 L28,122 L38,122 L38,131 L48,131 L48,122 L56,122 L56,131 L74,131" fill="none" stroke="#ef4444" stroke-width="1.15" stroke-opacity="0.75"/>
+  </g>
+
+  <!-- Right: Observe & Listen out -->
+  <g>
+    <line x1="236" y1="112" x2="256" y2="112" stroke="#20d460" stroke-width="1.5"/>
+    <polygon points="259,112 251,108.5 251,115.5" fill="#20d460"/>
+    <text x="260" y="76" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9" font-weight="500">OBSERVE</text>
+    <path d="M 258.0,96.0 L 260.3,91.7 L 262.6,88.3 L 264.9,86.7 L 267.2,87.0 L 269.5,89.1 L 271.8,92.4 L 274.1,96.1 L 276.4,99.2 L 278.7,101.2 L 281.0,101.9 L 283.3,101.3 L 285.6,99.8 L 287.9,97.9 L 290.2,95.9 L 292.5,94.4 L 294.8,93.4 L 297.1,93.0 L 299.4,93.1 L 301.7,93.7 L 304.0,94.7 L 306.3,96.1 L 308.6,97.7 L 310.9,99.2 L 313.2,100.3 L 315.5,100.8 L 317.8,100.2 L 320.1,98.5" fill="none" stroke="#e4e4ec" stroke-width="1.25"/>
+    <line x1="258" y1="114" x2="322" y2="114" stroke="#222228" stroke-width="0.9"/>
+    <!-- Mini audio arcs -->
+    <g transform="translate(262, 128)" fill="none" stroke="#20d460" stroke-width="1.2">
+      <path d="M0,-3 L4,-3 L8,-7 L8,7 L4,3 L0,3 Z" fill="#20d460" stroke="none"/>
+      <path d="M12,-4 A6,6 0 0 1 12,4"/>
+      <path d="M16,-7 A10,10 0 0 1 16,7" stroke-opacity="0.65"/>
+    </g>
+    <text x="288" y="131" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Listen</text>
+  </g>
+
+  <!-- Bottom caption -->
+  <text x="170" y="206" text-anchor="middle" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5">runs autonomously · live interaction</text>
+</svg>

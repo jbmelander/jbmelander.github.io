@@ -398,10 +398,325 @@ def build_listen_svg() -> str:
 '''
 
 
+def build_neuron_svg() -> str:
+    # Single neuron: 4 weighted inputs -> soma with tanh S-curve -> axon with directional arrow
+    inputs = [
+        (42.0, 54.0, "#20d460", 2.3, "+w₁"),
+        (42.0, 91.0, "#ce5cff", 1.7, "−w₂"),
+        (42.0, 129.0, "#20d460", 1.2, "+w₃"),
+        (42.0, 166.0, "#ce5cff", 2.1, "−w₄"),
+    ]
+    soma_x, soma_y, soma_r = 166.0, 110.0, 29.0
+    in_paths = []
+    for ix, iy, col, sw, lbl in inputs:
+        # Enter left rim of soma spread slightly vertically
+        dy = (iy - soma_y) * 0.34
+        ex = soma_x - math.sqrt(max(1.0, soma_r * soma_r - dy * dy)) - 2.0
+        ey = soma_y + dy
+        c1x = ix + 44.0
+        c2x = ex - 32.0
+        in_paths.append(
+            f'<path d="M{ix + 4:.1f},{iy:.1f} C{c1x:.1f},{iy:.1f} {c2x:.1f},{ey:.1f} {ex:.1f},{ey:.1f}" '
+            f'fill="none" stroke="{col}" stroke-width="{sw:.1f}" stroke-opacity="0.9"/>'
+        )
+        in_paths.append(f'<circle cx="{ix:.1f}" cy="{iy:.1f}" r="3.6" fill="{col}"/>')
+        in_paths.append(
+            f'<text x="{ix + 12:.1f}" y="{iy - 6:.1f}" fill="{col}" '
+            f'font-family="\'IBM Plex Mono\', ui-monospace, monospace" font-size="8.5">{lbl}</text>'
+        )
+
+    # Crisp tanh S-curve inside soma
+    s_pts = []
+    for k in range(25):
+        u = -2.6 + (5.2 * k) / 24.0
+        sx = soma_x + (u / 2.6) * 14.0
+        sy = soma_y - math.tanh(u) * 12.0
+        s_pts.append(f"{sx:.1f},{sy:.1f}")
+    s_path = "M " + " L ".join(s_pts)
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" width="340" height="220" role="img" aria-label="Single artificial neuron schematic showing weighted excitatory and inhibitory inputs entering a circular soma that applies a nonlinear activation and sends output activity along an axon arrow">
+  <rect width="340" height="220" fill="#000000"/>
+
+  <!-- Top column cues -->
+  <text x="20" y="20" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5" letter-spacing="1">WEIGHTED INPUTS</text>
+  <text x="166" y="20" text-anchor="middle" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5" letter-spacing="1">SOMA</text>
+  <text x="318" y="20" text-anchor="end" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5" letter-spacing="1">AXON</text>
+
+  <!-- Incoming weighted dendrites -->
+  <g>
+    {"".join(in_paths)}
+  </g>
+
+  <!-- Axon with directional arrowhead and downstream fork -->
+  <g>
+    <line x1="{soma_x + soma_r:.1f}" y1="{soma_y:.1f}" x2="294" y2="{soma_y:.1f}" stroke="#20d460" stroke-width="2.3"/>
+    <polygon points="304,110 291,104.2 291,115.8" fill="#20d460"/>
+    <!-- Subtle terminal branches -->
+    <path d="M266,110 C276,110 282,92 294,88" fill="none" stroke="#20d460" stroke-width="1.15" stroke-opacity="0.45"/>
+    <path d="M266,110 C276,110 282,128 294,132" fill="none" stroke="#20d460" stroke-width="1.15" stroke-opacity="0.45"/>
+    <circle cx="296" cy="88" r="2.2" fill="#20d460" fill-opacity="0.55"/>
+    <circle cx="296" cy="132" r="2.2" fill="#20d460" fill-opacity="0.55"/>
+    <text x="252" y="96" text-anchor="middle" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9">output</text>
+    <text x="252" y="131" text-anchor="middle" fill="#4ade80" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9">h<tspan dy="2" font-size="7">i</tspan></text>
+  </g>
+
+  <!-- Soma (hero neuron motif carried into Panel 2) -->
+  <g>
+    <circle cx="{soma_x:.1f}" cy="{soma_y:.1f}" r="{soma_r + 5:.1f}" fill="none" stroke="#20d460" stroke-width="1" stroke-opacity="0.28"/>
+    <circle cx="{soma_x:.1f}" cy="{soma_y:.1f}" r="{soma_r:.1f}" fill="#0a160e" stroke="#20d460" stroke-width="2"/>
+    <circle cx="{soma_x:.1f}" cy="{soma_y:.1f}" r="{soma_r - 3.5:.1f}" fill="none" stroke="#f0f0f3" stroke-width="0.7" stroke-opacity="0.35"/>
+    <!-- Tiny axes & tanh curve inside soma -->
+    <line x1="{soma_x - 16:.1f}" y1="{soma_y:.1f}" x2="{soma_x + 16:.1f}" y2="{soma_y:.1f}" stroke="#2d3a31" stroke-width="0.8"/>
+    <line x1="{soma_x:.1f}" y1="{soma_y - 15:.1f}" x2="{soma_x:.1f}" y2="{soma_y + 15:.1f}" stroke="#2d3a31" stroke-width="0.8"/>
+    <path d="{s_path}" fill="none" stroke="#f0f0f3" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bottom formula hint -->
+  <text x="166" y="166" text-anchor="middle" fill="#b4b4be" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9">φ( Σ w<tspan dy="2" font-size="7">ij</tspan><tspan dy="-2"> h</tspan><tspan dy="2" font-size="7">j</tspan><tspan dy="-2"> )</tspan></text>
+  <text x="166" y="198" text-anchor="middle" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5">weighted sum + nonlinearity</text>
+</svg>
+'''
+
+
+def build_ball_svg() -> str:
+    # Hundreds of neurons in a ball randomly connected, with the hero neuron from Panel 1 integrated inside
+    cx, cy, R = 170.0, 104.0, 82.0
+    n = 132
+    pts: list[tuple[float, float]] = []
+    for i in range(n):
+        r = math.sqrt((i + 0.5) / n) * (R - 7.0)
+        th = i * GOLDEN
+        pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
+
+    # Pick hero neuron slightly left-of-center so incoming & outgoing connections read cleanly
+    hero_idx = min(range(n), key=lambda i: math.hypot(pts[i][0] - (cx - 14.0), pts[i][1] - (cy - 4.0)))
+    hx, hy = pts[hero_idx]
+
+    rng = random.Random(77)
+    # Background random recurrent mesh
+    bg_edges = []
+    for _ in range(74):
+        a = rng.randrange(n)
+        b = rng.randrange(n)
+        if a == b or a == hero_idx or b == hero_idx:
+            continue
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        if math.hypot(bx - ax, by - ay) < 22.0:
+            continue
+        mx = (ax + bx) * 0.5 + rng.uniform(-14.0, 14.0)
+        my = (ay + by) * 0.5 + rng.uniform(-14.0, 14.0)
+        col = "#20d460" if rng.random() > 0.5 else "#ce5cff"
+        bg_edges.append(
+            f'<path d="M{ax:.1f},{ay:.1f} Q{mx:.1f},{my:.1f} {bx:.1f},{by:.1f}" '
+            f'fill="none" stroke="{col}" stroke-width="0.75" stroke-opacity="0.18"/>'
+        )
+
+    # Pick 4 incoming neighbors (mostly left/top/bottom) and 3 outgoing neighbors (right/bottom/top) for hero neuron
+    in_targets = [
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx - 48), pts[i][1] - (hy - 30))),
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx - 54), pts[i][1] - (hy + 8))),
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx - 36), pts[i][1] - (hy + 46))),
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx + 4), pts[i][1] - (hy - 56))),
+    ]
+    out_targets = [
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx + 58), pts[i][1] - (hy - 26))),
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx + 66), pts[i][1] - (hy + 14))),
+        min(range(n), key=lambda i: 999 if i == hero_idx else math.hypot(pts[i][0] - (hx + 34), pts[i][1] - (hy + 54))),
+    ]
+
+    hero_in_edges = []
+    in_cols = ["#20d460", "#ce5cff", "#20d460", "#ce5cff"]
+    for idx, col in zip(in_targets, in_cols):
+        sx, sy = pts[idx]
+        mx = (sx + hx) * 0.5 + (sy - hy) * 0.14
+        my = (sy + hy) * 0.5 - (sx - hx) * 0.14
+        hero_in_edges.append(
+            f'<path d="M{sx:.1f},{sy:.1f} Q{mx:.1f},{my:.1f} {hx:.1f},{hy:.1f}" '
+            f'fill="none" stroke="{col}" stroke-width="1.35" stroke-opacity="0.88"/>'
+        )
+
+    hero_out_edges = []
+    for idx in out_targets:
+        tx, ty = pts[idx]
+        dx, dy = tx - hx, ty - hy
+        dist = math.hypot(dx, dy)
+        # End just before target dot radius
+        ex = tx - (dx / dist) * 5.2
+        ey = ty - (dy / dist) * 5.2
+        mx = (hx + ex) * 0.5 - dy * 0.12
+        my = (hy + ey) * 0.5 + dx * 0.12
+        hero_out_edges.append(
+            f'<path d="M{hx:.1f},{hy:.1f} Q{mx:.1f},{my:.1f} {ex:.1f},{ey:.1f}" '
+            f'fill="none" stroke="#20d460" stroke-width="1.5" stroke-opacity="0.92"/>'
+        )
+        # Tiny directional arrowhead along tangent from control point (mx, my) -> (ex, ey)
+        ang = math.atan2(ey - my, ex - mx)
+        a1 = ang + 2.65
+        a2 = ang - 2.65
+        p1x, p1y = ex + 5.5 * math.cos(a1), ey + 5.5 * math.sin(a1)
+        p2x, p2y = ex + 5.5 * math.cos(a2), ey + 5.5 * math.sin(a2)
+        hero_out_edges.append(
+            f'<polygon points="{ex:.1f},{ey:.1f} {p1x:.1f},{p1y:.1f} {p2x:.1f},{p2y:.1f}" fill="#20d460"/>'
+        )
+
+    in_set = set(in_targets)
+    out_set = set(out_targets)
+    dots = []
+    for i, (x, y) in enumerate(pts):
+        if i == hero_idx:
+            continue
+        if i in in_set:
+            col = in_cols[in_targets.index(i)]
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{col}"/>')
+        elif i in out_set:
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="#f0f0f3" stroke="#20d460" stroke-width="1"/>')
+        else:
+            nx = (x - cx) / R
+            ny = (y - cy) / R
+            v = math.sin(nx * 2.9 + ny * 2.3)
+            fill = "#124222" if v > 0.35 else ("#321640" if v < -0.35 else "#262630")
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.7" fill="{fill}"/>')
+
+    # Mini S-curve inside the integrated hero soma (r=9)
+    hs_pts = []
+    for k in range(13):
+        u = -2.4 + (4.8 * k) / 12.0
+        hs_pts.append(f"{hx + (u / 2.4) * 4.8:.1f},{hy - math.tanh(u) * 4.0:.1f}")
+    hs_path = "M " + " L ".join(hs_pts)
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" width="340" height="220" role="img" aria-label="Hundreds of neurons arranged inside a circular ball with random recurrent connections, highlighting the single neuron from the first panel integrated inside the network">
+  <rect width="340" height="220" fill="#000000"/>
+
+  <!-- Outer population disk -->
+  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R:.1f}" fill="#050507" stroke="#2d2d36" stroke-width="1.2"/>
+
+  <!-- Background random recurrent wiring -->
+  <g>{"".join(bg_edges)}</g>
+
+  <!-- Hero neuron's incoming & outgoing connections inside the ball -->
+  <g>{"".join(hero_in_edges)}</g>
+  <g>{"".join(hero_out_edges)}</g>
+
+  <!-- Population dots -->
+  <g>{"".join(dots)}</g>
+
+  <!-- Integrated hero neuron (same motif as Panel 1) -->
+  <g>
+    <circle cx="{hx:.1f}" cy="{hy:.1f}" r="12.5" fill="none" stroke="#20d460" stroke-width="1" stroke-opacity="0.4"/>
+    <circle cx="{hx:.1f}" cy="{hy:.1f}" r="9.0" fill="#0a160e" stroke="#20d460" stroke-width="1.8"/>
+    <path d="{hs_path}" fill="none" stroke="#f0f0f3" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Callout tag pointing to the integrated neuron -->
+  <line x1="{hx - 9:.1f}" y1="{hy - 9:.1f}" x2="52" y2="37" stroke="#8b8b96" stroke-width="0.9" stroke-dasharray="2 2"/>
+  <text x="16" y="20" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5">SAME NEURON</text>
+  <text x="16" y="31" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">now inside W</text>
+
+  <text x="170" y="206" text-anchor="middle" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5">hundreds of units · random feedback</text>
+</svg>
+'''
+
+
+def build_motor_svg() -> str:
+    # Self-updating recurrent ball running like a motor (t -> t+1) with Drive in and Observe/Listen out
+    cx, cy, R = 170.0, 108.0, 58.0
+    n = 88
+    dots = []
+    for i in range(n):
+        r = math.sqrt((i + 0.5) / n) * (R - 6.0)
+        th = i * GOLDEN
+        x = cx + r * math.cos(th)
+        y = cy + r * math.sin(th)
+        nx = (x - cx) / R
+        ny = (y - cy) / R
+        # Spiral wave activity pattern echoing the observatory's nonlinear green/purple colormap
+        ang = math.atan2(ny, nx)
+        rad = math.hypot(nx, ny)
+        val = math.sin(ang * 2.0 + rad * 3.8)
+        mag = abs(val) ** 2.1
+        if mag < 0.08:
+            fill = "#111116"
+        elif val > 0:
+            g_ch = int(28 + mag * 184)
+            r_ch = int(6 + mag * 26)
+            b_ch = int(12 + mag * 84)
+            fill = f"#{r_ch:02x}{g_ch:02x}{b_ch:02x}"
+        else:
+            r_ch = int(28 + mag * 178)
+            g_ch = int(10 + mag * 82)
+            b_ch = int(38 + mag * 217)
+            fill = f"#{r_ch:02x}{g_ch:02x}{b_ch:02x}"
+        dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.9" fill="{fill}"/>')
+
+    # Mini live trace on the right output
+    t_pts = []
+    for k in range(28):
+        tx = 258.0 + k * 2.3
+        ty = 96.0 - math.sin(k * 0.45) * 10.0 * (0.65 + 0.35 * math.cos(k * 0.17))
+        t_pts.append(f"{tx:.1f},{ty:.1f}")
+    trace_d = "M " + " L ".join(t_pts)
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" width="340" height="220" role="img" aria-label="Recurrent neural network ball updating continuously step by step like a running motor, with interactive controls entering on the left and live trace and audio readouts exiting on the right">
+  <rect width="340" height="220" fill="#000000"/>
+
+  <!-- Top motor step label -->
+  <text x="170" y="20" text-anchor="middle" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5" letter-spacing="1">STEP LOOP · t → t + 1</text>
+
+  <!-- Living active ball -->
+  <circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R:.1f}" fill="#040406" stroke="#2d2d36" stroke-width="1.2"/>
+  <g>{"".join(dots)}</g>
+
+  <!-- Opposing clockwise motor-cycle arcs around the ball (r=70) -->
+  <g fill="none" stroke-width="1.5">
+    <!-- Top clockwise arc (left-top to right-top) -->
+    <path d="M 118 61 A 70 70 0 0 1 222 61" stroke="#20d460"/>
+    <polygon points="227,66 222,55 215,62" fill="#20d460"/>
+    <!-- Bottom clockwise arc (right-bottom to left-bottom) -->
+    <path d="M 222 155 A 70 70 0 0 1 118 155" stroke="#ce5cff"/>
+    <polygon points="113,150 118,161 125,154" fill="#ce5cff"/>
+  </g>
+
+  <!-- Left: Interact / Drive in -->
+  <g>
+    <text x="16" y="76" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9" font-weight="500">INTERACT</text>
+    <text x="16" y="89" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Poke · Keys</text>
+    <text x="16" y="100" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Beat · Cam</text>
+    <line x1="16" y1="112" x2="98" y2="112" stroke="#ef4444" stroke-width="1.5"/>
+    <polygon points="104,112 95,108 95,116" fill="#ef4444"/>
+    <!-- Small pulse glyph under arrow -->
+    <path d="M18,131 L28,131 L28,122 L38,122 L38,131 L48,131 L48,122 L56,122 L56,131 L74,131" fill="none" stroke="#ef4444" stroke-width="1.15" stroke-opacity="0.75"/>
+  </g>
+
+  <!-- Right: Observe & Listen out -->
+  <g>
+    <line x1="236" y1="112" x2="256" y2="112" stroke="#20d460" stroke-width="1.5"/>
+    <polygon points="259,112 251,108.5 251,115.5" fill="#20d460"/>
+    <text x="260" y="76" fill="#f0f0f3" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="9" font-weight="500">OBSERVE</text>
+    <path d="{trace_d}" fill="none" stroke="#e4e4ec" stroke-width="1.25"/>
+    <line x1="258" y1="114" x2="322" y2="114" stroke="#222228" stroke-width="0.9"/>
+    <!-- Mini audio arcs -->
+    <g transform="translate(262, 128)" fill="none" stroke="#20d460" stroke-width="1.2">
+      <path d="M0,-3 L4,-3 L8,-7 L8,7 L4,3 L0,3 Z" fill="#20d460" stroke="none"/>
+      <path d="M12,-4 A6,6 0 0 1 12,4"/>
+      <path d="M16,-7 A10,10 0 0 1 16,7" stroke-opacity="0.65"/>
+    </g>
+    <text x="288" y="131" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">Listen</text>
+  </g>
+
+  <!-- Bottom caption -->
+  <text x="170" y="206" text-anchor="middle" fill="#8b8b96" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8.5">runs autonomously · live interaction</text>
+</svg>
+'''
+
+
 def main() -> None:
+    (OUT_DIR / "schematic_neuron.svg").write_text(build_neuron_svg(), encoding="utf-8")
+    (OUT_DIR / "schematic_ball.svg").write_text(build_ball_svg(), encoding="utf-8")
+    (OUT_DIR / "schematic_motor.svg").write_text(build_motor_svg(), encoding="utf-8")
     (OUT_DIR / "schematic_control.svg").write_text(build_control_svg(), encoding="utf-8")
     (OUT_DIR / "schematic_listen.svg").write_text(build_listen_svg(), encoding="utf-8")
-    print(f"Wrote {OUT_DIR / 'schematic_control.svg'} and {OUT_DIR / 'schematic_listen.svg'}")
+    print("Wrote all 5 schematics cleanly.")
 
 
 if __name__ == "__main__":

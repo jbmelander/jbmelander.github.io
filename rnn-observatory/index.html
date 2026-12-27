@@ -481,6 +481,37 @@
       font-style: italic;
     }
 
+    /* Pedagogical Primer (Neuron -> Ball -> Motor) */
+
+    .primer-section {
+      padding: 40px 0 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .primer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .primer-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .primer-step-head {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin: 0 0 6px;
+    }
+
+    .primer-step-head .item-title {
+      margin: 0;
+    }
+
     /* Controlling & Listening Feature Sections */
 
     .feature-section {
@@ -497,12 +528,6 @@
 
     .feature-grid.is-text-left {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-    }
-
-    .feature-subdivider {
-      margin-top: 36px;
-      padding-top: 36px;
-      border-top: 1px solid var(--border);
     }
 
     .feature-list {
@@ -546,55 +571,6 @@
 
     .feature-head .item-title {
       margin: 0;
-    }
-
-    .keymap-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
-      gap: 40px;
-      align-items: start;
-    }
-
-    .keymap-eq {
-      margin: 18px 0 20px;
-      padding: 12px 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--ink);
-    }
-
-    .keymap-eq em {
-      font-style: italic;
-    }
-
-    .keymap-spec-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .keymap-spec-list li {
-      display: grid;
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-      align-items: baseline;
-    }
-
-    .keymap-spec-key {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
     }
 
     .keymap-figure {
@@ -825,20 +801,16 @@
         padding-left: 0;
       }
 
+      .primer-section,
       .feature-section {
         padding: 32px 0 36px;
       }
 
+      .primer-grid,
       .feature-grid,
-      .feature-grid.is-text-left,
-      .keymap-grid {
+      .feature-grid.is-text-left {
         grid-template-columns: 1fr;
         gap: 24px;
-      }
-
-      .feature-subdivider {
-        margin-top: 28px;
-        padding-top: 28px;
       }
 
       .refs-section {
@@ -929,27 +901,77 @@
       </figure>
     </section>
 
-    <section class="context-section" aria-label="Theoretical context">
-      <h2 class="section-label">Context</h2>
-      <div class="context-grid">
-        <div class="col col-left">
-          <h3 class="col-heading">Relation to modern sequence models</h3>
-          <p class="prose">
-            Transformers carry no fixed-size recurrent hidden state across tokens, relying on explicit pairwise attention over a growing context cache. Modern structured state-space models restore fixed-size recurrence, but constrain transitions to linear dynamics with spectra inside the unit disk for stable long-range propagation.
-          </p>
-          <p class="prose">
-            Nonlinear autonomous random RNNs operate in a distinct regime. Fixed high-dimensional recurrent feedback produces transient and chaotic dynamics near criticality that serve as a computational substrate in reservoir computing and FORCE learning.
-          </p>
-        </div>
-        <div class="col col-right">
-          <h3 class="col-heading">Canonical model in theoretical neuroscience</h3>
-          <p class="prose">
-            Sompolinsky, Crisanti, and Sommers networks remain central to systems neuroscience because a minimal unstructured circuit reproduces persistent irregular cortical activity, broad autocorrelation timescales near criticality, and stimulus-driven suppression of ongoing neural variability.
-          </p>
-          <p class="prose">
-            Mean-field tractability makes the model an enduring testbed for mechanistic analysis of recurrent computation, dynamical stability, and sensitivity to external drive.
-          </p>
-        </div>
+    <section class="primer-section" aria-label="How a random recurrent network works">
+      <h2 class="section-label">How it works</h2>
+      <div class="primer-grid">
+        <article class="primer-card">
+          <figure class="keymap-figure">
+            <div class="keymap-shot-wrap">
+              <img
+                class="keymap-shot"
+                src="schematic_neuron.svg"
+                width="340"
+                height="220"
+                alt="Single neuron schematic showing incoming excitatory and inhibitory weights entering a circular soma that applies a nonlinear activation and sends output activity out along an axon arrow"
+              />
+            </div>
+          </figure>
+          <div>
+            <div class="primer-step-head">
+              <span class="item-index">01</span>
+              <strong class="item-title">One neuron</strong>
+            </div>
+            <p class="item-desc">
+              This is a single neuron. Incoming signals are multiplied by positive or negative weights, summed at the soma, and passed through a nonlinear curve to produce its output activity down the axon.
+            </p>
+          </div>
+        </article>
+
+        <article class="primer-card">
+          <figure class="keymap-figure">
+            <div class="keymap-shot-wrap">
+              <img
+                class="keymap-shot"
+                src="schematic_ball.svg"
+                width="340"
+                height="220"
+                alt="Hundreds of neurons placed in a circular ball with random recurrent connections, highlighting the single neuron from step one embedded inside the web of feedback loops"
+              />
+            </div>
+          </figure>
+          <div>
+            <div class="primer-step-head">
+              <span class="item-index">02</span>
+              <strong class="item-title">A randomly wired ball</strong>
+            </div>
+            <p class="item-desc">
+              Now place hundreds of these neurons into a ball and connect them to one another with random weights. That same neuron's axon feeds its neighbors, while their outputs loop back into it.
+            </p>
+          </div>
+        </article>
+
+        <article class="primer-card">
+          <figure class="keymap-figure">
+            <div class="keymap-shot-wrap">
+              <img
+                class="keymap-shot"
+                src="schematic_motor.svg"
+                width="340"
+                height="220"
+                alt="The recurrent neural network ball updating continuously step by step like a running motor, with interactive controls feeding in from the left and live traces and audio readouts exiting on the right"
+              />
+            </div>
+          </figure>
+          <div>
+            <div class="primer-step-head">
+              <span class="item-index">03</span>
+              <strong class="item-title">Running like a motor</strong>
+            </div>
+            <p class="item-desc">
+              Step every neuron forward together and the ball updates its own activity continuously like a motor—sustaining waves, rhythms, and chaos that you can poke, drive, listen to, and observe live.
+            </p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -980,7 +1002,7 @@
                 <strong class="item-title">Keyboard control &amp; custom keymaps</strong>
               </div>
               <p class="item-desc">
-                Bind arbitrary painted or random neuron subsets to keyboard keys with fixed scaled weights <em>g</em><sub>in</sub><em>w</em><sup>(<em>k</em>)</sup>. Hold multiple keys polyphonically in <em>Hold</em> or <em>Pulse</em> mode—with all default hotkeys removed so bindings never conflict—and play the circuit like an instrument.
+                Paint arbitrary neuron subsets directly onto the disk—or sample random sets—and bind each subset to any keyboard key with scaled weights <em>g</em><sub>in</sub><em>w</em><sup>(<em>k</em>)</sup>. Hold multiple keys polyphonically in <em>Hold</em> or <em>Pulse</em> mode with zero conflicting default hotkeys, and save full keymap rigs in snapshots.
               </p>
             </li>
             <li>
@@ -1002,51 +1024,6 @@
               </p>
             </li>
           </ul>
-        </div>
-      </div>
-
-      <div class="feature-subdivider">
-        <div class="keymap-grid">
-          <div>
-            <h3 class="col-heading">Custom keymaps in Map Mode</h3>
-            <p class="prose">
-              Open the <strong>Keymap</strong> drawer from the lower-left keyboard badge to paint target populations directly onto the dimmed disk and assign each set to a key. Every bound key sums independently into the external current:
-            </p>
-            <div class="keymap-eq" role="group" aria-label="Keymap external drive equation">
-              <em>I</em><sub>key</sub>(<em>t</em>) = <em>g</em><sub>in</sub> ∑<sub><em>k</em></sub> <em>s</em><sub><em>k</em></sub>(<em>t</em>) <em>w</em><sup>(<em>k</em>)</sup>, &nbsp; <em>s</em><sub><em>k</em></sub>(<em>t</em>) ∈ {0, 1}
-            </div>
-            <ul class="keymap-spec-list">
-              <li>
-                <span class="keymap-spec-key">Map Mode</span>
-                <span>Click or drag across the disk to highlight target neurons in red, bind a key, and toggle signed (±) or excitatory (+) weights.</span>
-              </li>
-              <li>
-                <span class="keymap-spec-key">Play Mode</span>
-                <span>Arm Keymaps for live polyphonic triggering with a shared Master Gain slider and instant quick-start 4-key kit.</span>
-              </li>
-              <li>
-                <span class="keymap-spec-key">Save Rigs</span>
-                <span>All key bindings, target neuron sets, and weights persist inside browser snapshots and exported JSON files.</span>
-              </li>
-            </ul>
-          </div>
-
-          <figure class="keymap-figure">
-            <div class="keymap-shot-wrap">
-              <img
-                class="keymap-shot"
-                src="keymap_control.jpg"
-                width="1640"
-                height="1239"
-                loading="lazy"
-                alt="RNN Observatory Keymap drawer in Map Mode showing 85 of 400 neurons painted in an S shape on the circular disk and bound to Key S with Hold trigger, signed weights, and master gain 4.20"
-              />
-            </div>
-            <figcaption class="keymap-caption">
-              <span class="keymap-caption-primary">Map Mode · Key S · 85 / 400 target neurons painted on disk</span>
-              <span>Hold trigger · Signed (±) · <em>g</em><sub>in</sub> = 4.20</span>
-            </figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -1101,6 +1078,30 @@
             <span>Emaj7 tones · Synth · Drum &amp; custom samples</span>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="context-section" aria-label="Theoretical context">
+      <h2 class="section-label">Context</h2>
+      <div class="context-grid">
+        <div class="col col-left">
+          <h3 class="col-heading">Relation to modern sequence models</h3>
+          <p class="prose">
+            Transformers carry no fixed-size recurrent hidden state across tokens, relying on explicit pairwise attention over a growing context cache. Modern structured state-space models restore fixed-size recurrence, but constrain transitions to linear dynamics with spectra inside the unit disk for stable long-range propagation.
+          </p>
+          <p class="prose">
+            Nonlinear autonomous random RNNs operate in a distinct regime. Fixed high-dimensional recurrent feedback produces transient and chaotic dynamics near criticality that serve as a computational substrate in reservoir computing and FORCE learning.
+          </p>
+        </div>
+        <div class="col col-right">
+          <h3 class="col-heading">Canonical model in theoretical neuroscience</h3>
+          <p class="prose">
+            Sompolinsky, Crisanti, and Sommers networks remain central to systems neuroscience because a minimal unstructured circuit reproduces persistent irregular cortical activity, broad autocorrelation timescales near criticality, and stimulus-driven suppression of ongoing neural variability.
+          </p>
+          <p class="prose">
+            Mean-field tractability makes the model an enduring testbed for mechanistic analysis of recurrent computation, dynamical stability, and sensitivity to external drive.
+          </p>
+        </div>
       </div>
     </section>
 
