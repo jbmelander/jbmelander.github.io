@@ -481,6 +481,99 @@
       font-style: italic;
     }
 
+    /* Keyboard Control */
+
+    .keymap-section {
+      padding: 40px 0 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .keymap-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .keymap-eq {
+      margin: 18px 0 20px;
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .keymap-eq em {
+      font-style: italic;
+    }
+
+    .keymap-spec-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .keymap-spec-list li {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      align-items: baseline;
+    }
+
+    .keymap-spec-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .keymap-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .keymap-shot-wrap {
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .keymap-shot {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .keymap-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .keymap-caption-primary {
+      color: var(--ink-secondary);
+    }
+
     /* Selected Literature */
 
     .refs-section {
@@ -672,6 +765,15 @@
         padding-left: 0;
       }
 
+      .keymap-section {
+        padding: 32px 0 36px;
+      }
+
+      .keymap-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
       .refs-section {
         padding: 32px 0 36px;
       }
@@ -840,6 +942,52 @@
             </p>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section class="keymap-section" aria-label="Keyboard control">
+      <h2 class="section-label">Keyboard control</h2>
+      <div class="keymap-grid">
+        <div>
+          <h3 class="col-heading">Keymap: multi-channel keyboard input</h3>
+          <p class="prose">
+            Open the <strong>Keymap</strong> drawer from the lower-left keyboard badge to paint arbitrary neuron subsets directly onto the disk—or sample random subsets—and bind each set to a keyboard key. Each key <em>k</em> injects current through fixed random input weights <em>w</em><sup>(<em>k</em>)</sup> scaled by a master gain <em>g</em><sub>in</sub>, allowing the network to be played polyphonically like a dynamical instrument.
+          </p>
+          <div class="keymap-eq" role="group" aria-label="Keymap external drive equation">
+            <em>I</em><sub>key</sub>(<em>t</em>) = <em>g</em><sub>in</sub> ∑<sub><em>k</em></sub> <em>s</em><sub><em>k</em></sub>(<em>t</em>) <em>w</em><sup>(<em>k</em>)</sup>, &nbsp; <em>s</em><sub><em>k</em></sub>(<em>t</em>) ∈ {0, 1}
+          </div>
+          <ul class="keymap-spec-list">
+            <li>
+              <span class="keymap-spec-key">Map Mode</span>
+              <span>Click or drag across the dimmed disk to select target neurons in red, choose a key, and switch between signed (±) or excitatory (+) weights.</span>
+            </li>
+            <li>
+              <span class="keymap-spec-key">Play Mode</span>
+              <span>Arm Keymaps to hold multiple keys simultaneously (sustained <em>Hold</em> clamp or brief <em>Pulse</em>) with zero conflicting default hotkeys.</span>
+            </li>
+            <li>
+              <span class="keymap-spec-key">Audio &amp; Save</span>
+              <span>Pair with threshold-crossing drum samples or custom uploaded audio in <strong>Listen</strong>, and save full network + keymap rigs in browser storage.</span>
+            </li>
+          </ul>
+        </div>
+
+        <figure class="keymap-figure">
+          <div class="keymap-shot-wrap">
+            <img
+              class="keymap-shot"
+              src="keymap_control.jpg"
+              width="1640"
+              height="1239"
+              loading="lazy"
+              alt="RNN Observatory Keymap drawer in Map Mode showing 85 of 400 neurons painted in an S shape on the circular disk and bound to Key S with Hold trigger, signed weights, and master gain 4.20"
+            />
+          </div>
+          <figcaption class="keymap-caption">
+            <span class="keymap-caption-primary">Map Mode · Key S · 85 / 400 target neurons painted on disk</span>
+            <span>Hold trigger · Signed (±) · <em>g</em><sub>in</sub> = 4.20</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
