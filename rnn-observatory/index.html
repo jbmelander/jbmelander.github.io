@@ -481,11 +481,71 @@
       font-style: italic;
     }
 
-    /* Keyboard Control */
+    /* Controlling & Listening Feature Sections */
 
-    .keymap-section {
+    .feature-section {
       padding: 40px 0 44px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .feature-grid.is-text-left {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    }
+
+    .feature-subdivider {
+      margin-top: 36px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 5px;
+    }
+
+    .channel-swatch {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      display: inline-block;
+    }
+
+    .swatch-red {
+      background: #ef4444;
+    }
+
+    .swatch-purple {
+      background: var(--purple);
+    }
+
+    .swatch-green {
+      background: var(--green);
+    }
+
+    .swatch-neutral {
+      background: var(--ink-muted);
+    }
+
+    .feature-head .item-title {
+      margin: 0;
     }
 
     .keymap-grid {
@@ -765,13 +825,20 @@
         padding-left: 0;
       }
 
-      .keymap-section {
+      .feature-section {
         padding: 32px 0 36px;
       }
 
+      .feature-grid,
+      .feature-grid.is-text-left,
       .keymap-grid {
         grid-template-columns: 1fr;
         gap: 24px;
+      }
+
+      .feature-subdivider {
+        margin-top: 28px;
+        padding-top: 28px;
       }
 
       .refs-section {
@@ -886,7 +953,158 @@
       </div>
     </section>
 
-    <section class="columns" aria-label="Reproducible experiments and instruments">
+    <section class="feature-section" aria-label="Controlling the network">
+      <h2 class="section-label">Controlling the network</h2>
+      <div class="feature-grid">
+        <figure class="keymap-figure">
+          <div class="keymap-shot-wrap">
+            <img
+              class="keymap-shot"
+              src="schematic_control.svg"
+              width="620"
+              height="340"
+              alt="Schematic of external inputs driving the recurrent network: custom keyboard keymaps, BPM-locked metronome pulses, and spatial poke or camera inputs projecting through scaled weights onto subsets of neurons on the circular disk"
+            />
+          </div>
+          <figcaption class="keymap-caption">
+            <span class="keymap-caption-primary">External drive · <em>I</em>(<em>t</em>) = <em>I</em><sub>key</sub>(<em>t</em>) + <em>I</em><sub>metro</sub>(<em>t</em>) + <em>I</em><sub>ext</sub>(<em>t</em>)</span>
+            <span>Weighted projections onto disk subsets</span>
+          </figcaption>
+        </figure>
+
+        <div>
+          <ul class="feature-list">
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-red" aria-hidden="true"></span>
+                <strong class="item-title">Keyboard control &amp; custom keymaps</strong>
+              </div>
+              <p class="item-desc">
+                Bind arbitrary painted or random neuron subsets to keyboard keys with fixed scaled weights <em>g</em><sub>in</sub><em>w</em><sup>(<em>k</em>)</sup>. Hold multiple keys polyphonically in <em>Hold</em> or <em>Pulse</em> mode—with all default hotkeys removed so bindings never conflict—and play the circuit like an instrument.
+              </p>
+            </li>
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-purple" aria-hidden="true"></span>
+                <strong class="item-title">Metronome</strong>
+              </div>
+              <p class="item-desc">
+                Inject a BPM-locked binary pulse (default 65 BPM) through scaled random weights onto any chosen neuron subset to establish repeating rhythms or measure stimulus-dependent chaos suppression.
+              </p>
+            </li>
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-green" aria-hidden="true"></span>
+                <strong class="item-title">Direct poke &amp; live camera</strong>
+              </div>
+              <p class="item-desc">
+                Clamp individual units or spatial patches via single-click or hold-until-release pokes (tunable strength, radius, and Gaussian or uniform falloff), or stream live webcam motion, contrast, and luminance onto retinotopic, random, or hand-picked neurons.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature-subdivider">
+        <div class="keymap-grid">
+          <div>
+            <h3 class="col-heading">Custom keymaps in Map Mode</h3>
+            <p class="prose">
+              Open the <strong>Keymap</strong> drawer from the lower-left keyboard badge to paint target populations directly onto the dimmed disk and assign each set to a key. Every bound key sums independently into the external current:
+            </p>
+            <div class="keymap-eq" role="group" aria-label="Keymap external drive equation">
+              <em>I</em><sub>key</sub>(<em>t</em>) = <em>g</em><sub>in</sub> ∑<sub><em>k</em></sub> <em>s</em><sub><em>k</em></sub>(<em>t</em>) <em>w</em><sup>(<em>k</em>)</sup>, &nbsp; <em>s</em><sub><em>k</em></sub>(<em>t</em>) ∈ {0, 1}
+            </div>
+            <ul class="keymap-spec-list">
+              <li>
+                <span class="keymap-spec-key">Map Mode</span>
+                <span>Click or drag across the disk to highlight target neurons in red, bind a key, and toggle signed (±) or excitatory (+) weights.</span>
+              </li>
+              <li>
+                <span class="keymap-spec-key">Play Mode</span>
+                <span>Arm Keymaps for live polyphonic triggering with a shared Master Gain slider and instant quick-start 4-key kit.</span>
+              </li>
+              <li>
+                <span class="keymap-spec-key">Save Rigs</span>
+                <span>All key bindings, target neuron sets, and weights persist inside browser snapshots and exported JSON files.</span>
+              </li>
+            </ul>
+          </div>
+
+          <figure class="keymap-figure">
+            <div class="keymap-shot-wrap">
+              <img
+                class="keymap-shot"
+                src="keymap_control.jpg"
+                width="1640"
+                height="1239"
+                loading="lazy"
+                alt="RNN Observatory Keymap drawer in Map Mode showing 85 of 400 neurons painted in an S shape on the circular disk and bound to Key S with Hold trigger, signed weights, and master gain 4.20"
+              />
+            </div>
+            <figcaption class="keymap-caption">
+              <span class="keymap-caption-primary">Map Mode · Key S · 85 / 400 target neurons painted on disk</span>
+              <span>Hold trigger · Signed (±) · <em>g</em><sub>in</sub> = 4.20</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-section" aria-label="Listening and audio audit">
+      <h2 class="section-label">Listening &amp; audio audit</h2>
+      <div class="feature-grid is-text-left">
+        <div>
+          <ul class="feature-list">
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-green" aria-hidden="true"></span>
+                <strong class="item-title">Audit dynamics by ear</strong>
+              </div>
+              <p class="item-desc">
+                Tap any neuron in <strong>Listen</strong> mode to monitor its state <em>h</em><sub>i</sub>(<em>t</em>) or synaptic drive <em>u</em><sub>i</sub>(<em>t</em>) against a tunable threshold <em>θ</em> (↑ Rise, ↓ Fall, or ↕ Both) with refractory gating—modeled on electrophysiology spike monitors so you can hear rhythm lock, drift, and chaos transitions in real time.
+              </p>
+            </li>
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-neutral" aria-hidden="true"></span>
+                <strong class="item-title">E major 7 tones &amp; synth voices</strong>
+              </div>
+              <p class="item-desc">
+                Networks launch with four spatially distributed probes tuned to an <strong>E major 7</strong> chord (<code>E4 · G♯4 · B4 · D♯5</code>), alongside <em>Click</em>, <em>Ping</em>, and <em>Pop</em> synth voices with continuous pitch adjustment from 110 Hz to 1200 Hz.
+              </p>
+            </li>
+            <li>
+              <div class="feature-head">
+                <span class="channel-swatch swatch-purple" aria-hidden="true"></span>
+                <strong class="item-title">Built-in &amp; custom audio samples</strong>
+              </div>
+              <p class="item-desc">
+                Switch any probe to <strong>Sample</strong> mode to trigger a built-in hip-hop drum kit (<em>Kick</em>, <em>Snare</em>, <em>Closed Hat</em>, <em>Open Hat</em>) or upload your own <code>WAV</code>, <code>MP3</code>, <code>OGG</code>, or <code>M4A</code> samples directly in the browser.
+              </p>
+            </li>
+          </ul>
+        </div>
+
+        <figure class="keymap-figure">
+          <div class="keymap-shot-wrap">
+            <img
+              class="keymap-shot"
+              src="schematic_listen.svg"
+              width="620"
+              height="340"
+              alt="Schematic of audio auditing: four probed neurons on the circular disk feed live traces into a threshold-crossing detector with refractory gating, routing triggers to E major 7 tones, synth spike voices, built-in hip-hop drum samples, or uploaded custom audio files"
+            />
+          </div>
+          <figcaption class="keymap-caption">
+            <span class="keymap-caption-primary">Threshold readout · <em>h</em><sub>i</sub>(<em>t</em>) crossing <em>θ</em></span>
+            <span>Emaj7 tones · Synth · Drum &amp; custom samples</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="columns" aria-label="Reproducible experiments and inspection tools">
       <div class="col col-left">
         <h2 class="section-label">Phenomena to probe</h2>
         <ul class="item-list">
@@ -913,7 +1131,7 @@
             <div>
               <strong class="item-title">Chaos suppression by external drive</strong>
               <p class="item-desc">
-                Enable the BPM-locked Metronome (binary input through scaled random weights onto any chosen subset) or live Camera projection and raise input gain <em>g</em><sub>in</sub> to observe external drive entrain and suppress autonomous chaos.
+                Enable the BPM-locked Metronome, polyphonic Keymaps, or live Camera projection and raise input gain <em>g</em><sub>in</sub> to observe external drive entrain and suppress autonomous chaos.
               </p>
             </div>
           </li>
@@ -921,73 +1139,27 @@
       </div>
 
       <div class="col col-right">
-        <h2 class="section-label">Observatory instruments</h2>
+        <h2 class="section-label">Views &amp; inspection</h2>
         <ul class="item-list">
           <li>
             <strong class="item-title">Population &amp; matrix views</strong>
             <p class="item-desc">
-              Switch between the circular unit layout, a time-unrolled population heatmap sortable by index, coordinates, or activity RMS, and direct visualization of the recurrent weight matrix <em>W</em>.
+              Switch between the circular Vogel-disk layout, a time-unrolled population heatmap sortable by index, coordinates, or activity RMS, and direct visualization of the recurrent weight matrix <em>W</em>.
             </p>
           </li>
           <li>
-            <strong class="item-title">Unit recording &amp; audio monitor</strong>
+            <strong class="item-title">Live 4-unit oscilloscope</strong>
             <p class="item-desc">
-              Pin up to four units for live <em>h</em>(<em>t</em>) and <em>u</em>(<em>t</em>) traces over adjustable time windows, with optional threshold-crossing audio monitoring modeled on electrophysiology spike monitors.
+              Pin up to four neurons simultaneously (<code>Shift</code>+click) to plot live <em>h</em>(<em>t</em>) and <em>u</em>(<em>t</em>) traces over adjustable step windows alongside degree and activity statistics.
             </p>
           </li>
           <li>
-            <strong class="item-title">Targeted perturbations &amp; inputs</strong>
+            <strong class="item-title">Snapshots &amp; JSON export</strong>
             <p class="item-desc">
-              Perturb individual units or local patches directly, select arbitrary neuron subsets on the disk for rhythmic Metronome drive, or project live camera motion, contrast, and luminance retinotopically or randomly.
+              Save complete networks—including random seed, parameters, audio probes, and custom keymaps—to local browser storage or export and reload reproducible JSON snapshots.
             </p>
           </li>
         </ul>
-      </div>
-    </section>
-
-    <section class="keymap-section" aria-label="Keyboard control">
-      <h2 class="section-label">Keyboard control</h2>
-      <div class="keymap-grid">
-        <div>
-          <h3 class="col-heading">Keymap: multi-channel keyboard input</h3>
-          <p class="prose">
-            Open the <strong>Keymap</strong> drawer from the lower-left keyboard badge to paint arbitrary neuron subsets directly onto the disk—or sample random subsets—and bind each set to a keyboard key. Each key <em>k</em> injects current through fixed random input weights <em>w</em><sup>(<em>k</em>)</sup> scaled by a master gain <em>g</em><sub>in</sub>, allowing the network to be played polyphonically like a dynamical instrument.
-          </p>
-          <div class="keymap-eq" role="group" aria-label="Keymap external drive equation">
-            <em>I</em><sub>key</sub>(<em>t</em>) = <em>g</em><sub>in</sub> ∑<sub><em>k</em></sub> <em>s</em><sub><em>k</em></sub>(<em>t</em>) <em>w</em><sup>(<em>k</em>)</sup>, &nbsp; <em>s</em><sub><em>k</em></sub>(<em>t</em>) ∈ {0, 1}
-          </div>
-          <ul class="keymap-spec-list">
-            <li>
-              <span class="keymap-spec-key">Map Mode</span>
-              <span>Click or drag across the dimmed disk to select target neurons in red, choose a key, and switch between signed (±) or excitatory (+) weights.</span>
-            </li>
-            <li>
-              <span class="keymap-spec-key">Play Mode</span>
-              <span>Arm Keymaps to hold multiple keys simultaneously (sustained <em>Hold</em> clamp or brief <em>Pulse</em>) with zero conflicting default hotkeys.</span>
-            </li>
-            <li>
-              <span class="keymap-spec-key">Audio &amp; Save</span>
-              <span>Pair with threshold-crossing tones, drum samples, or custom uploaded audio in <strong>Listen</strong>, and save full network + keymap rigs in browser storage.</span>
-            </li>
-          </ul>
-        </div>
-
-        <figure class="keymap-figure">
-          <div class="keymap-shot-wrap">
-            <img
-              class="keymap-shot"
-              src="keymap_control.jpg"
-              width="1640"
-              height="1239"
-              loading="lazy"
-              alt="RNN Observatory Keymap drawer in Map Mode showing 85 of 400 neurons painted in an S shape on the circular disk and bound to Key S with Hold trigger, signed weights, and master gain 4.20"
-            />
-          </div>
-          <figcaption class="keymap-caption">
-            <span class="keymap-caption-primary">Map Mode · Key S · 85 / 400 target neurons painted on disk</span>
-            <span>Hold trigger · Signed (±) · <em>g</em><sub>in</sub> = 4.20</span>
-          </figcaption>
-        </figure>
       </div>
     </section>
 
