@@ -20,7 +20,7 @@
     async
     src="//gc.zgo.at/count.js"
   ></script>
-  <script type="module" crossorigin src="./assets/index-DKMdtsrn.js"></script>
+  <script type="module" crossorigin src="./assets/index-DBcyUXbA.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-2eYwNjXc.css">
 </head>
 <body>
@@ -451,14 +451,14 @@
         <div class="drawer-scroll">
           <section class="panel-section">
             <p id="poke-mode-helper" class="drawer-helper">
-              Click the disk to inject a single-step perturbation. Hold Shift to invert polarity.
+              Click and hold on the disk to clamp neurons until release. Drag to steer.
             </p>
 
             <div class="control-row">
               <span class="row-label">Trigger</span>
               <div class="segmented compact-seg" role="group" aria-label="Poke trigger mode">
-                <button type="button" class="seg-btn is-selected" data-poke-trigger="click">Click</button>
-                <button type="button" class="seg-btn" data-poke-trigger="hold">Hold</button>
+                <button type="button" class="seg-btn" data-poke-trigger="click">Click</button>
+                <button type="button" class="seg-btn is-selected" data-poke-trigger="hold">Hold</button>
               </div>
             </div>
 
@@ -482,21 +482,21 @@
           <section class="panel-section">
             <div class="target-header-row">
               <h3 class="section-heading">Spatial Footprint</h3>
-              <span id="poke-impact-est" class="mono-dim">~17 neurons</span>
+              <span id="poke-impact-est" class="mono-dim">~25 neurons</span>
             </div>
 
             <div class="slider-field">
               <div class="slider-head">
                 <label for="slider-poke-radius">Radius</label>
-                <output id="val-poke-radius" for="slider-poke-radius">0.20</output>
+                <output id="val-poke-radius" for="slider-poke-radius">0.24</output>
               </div>
-              <input id="slider-poke-radius" type="range" min="0" max="0.60" step="0.02" value="0.20" />
+              <input id="slider-poke-radius" type="range" min="0" max="0.60" step="0.02" value="0.24" />
             </div>
 
             <div class="metro-subset-grid" role="group" aria-label="Poke radius presets">
               <button class="ghost-btn compact-btn" type="button" data-poke-radius="0">Single</button>
               <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.14">Tight</button>
-              <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.24">Med</button>
+              <button class="ghost-btn compact-btn is-selected" type="button" data-poke-radius="0.24">Med</button>
               <button class="ghost-btn compact-btn" type="button" data-poke-radius="0.45">Wide</button>
             </div>
 
@@ -703,7 +703,7 @@
                 <div id="poke-quick-bar" class="polarity-pill poke-quick-bar" role="group" aria-label="Quick poke controls" hidden>
                   <button type="button" class="pol-btn is-selected" data-poke-sign="pos" title="Positive excitatory poke (+)">+</button>
                   <button type="button" class="pol-btn" data-poke-sign="neg" title="Negative inhibitory poke (−)">−</button>
-                  <button id="btn-poke-trigger-quick" type="button" class="poke-quick-mode" title="Toggle between single-click pulse and hold-until-release clamp">Click</button>
+                  <button id="btn-poke-trigger-quick" type="button" class="poke-quick-mode is-hold" aria-pressed="true" title="Toggle between single-click pulse and hold-until-release clamp">Hold</button>
                   <button
                     id="btn-poke-drawer"
                     type="button"
