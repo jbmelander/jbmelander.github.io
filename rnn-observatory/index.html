@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="RNN Observatory: an interactive dynamical-systems simulator for random recurrent neural networks near the edge of chaos. Sweep coupling strength across criticality, record single-unit activity, deliver targeted perturbations, and drive circuits with rhythmic or live camera input."
+    content="RNN Observatory is a browser simulator for random recurrent neural networks near the edge of chaos. Poke waves, drive populations with keyboard keymaps, a metronome, or a webcam, and listen to single units cross threshold in real time."
   />
   <title>RNN Observatory</title>
   <link rel="icon" href="app/logo_mark.svg" type="image/svg+xml" />
@@ -20,7 +20,6 @@
       --bg-base: #000000;
       --bg-panel: #0a0a0c;
       --bg-surface: #121215;
-      --bg-surface-hover: #1b1b20;
       --border: #222228;
       --border-strong: #363640;
       --ink: #f0f0f3;
@@ -36,7 +35,11 @@
     *::before,
     *::after {
       box-sizing: border-box;
-      border-radius: 0px;
+      border-radius: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     html,
@@ -84,6 +87,10 @@
       color: var(--ink);
     }
 
+    .nowrap {
+      white-space: nowrap;
+    }
+
     /* Top Bar */
 
     .topbar {
@@ -94,21 +101,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
-      background: rgba(8, 8, 10, 0.94);
+      padding: 0 24px;
+      background: rgba(8, 8, 10, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
 
     .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-secondary);
       text-decoration: none;
-      transition: color 0.12s ease;
+      transition: color 0.14s ease;
     }
 
     .back-link:hover {
@@ -118,462 +122,91 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
 
-    .topbar-mark {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .topbar-author {
+      font-family: var(--sans);
+      font-size: 12.5px;
       color: var(--ink-muted);
     }
 
     .topbar-launch {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       height: 30px;
       padding: 0 12px;
-      background: var(--green);
-      color: #000000;
-      border: 1px solid var(--green);
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
       text-decoration: none;
       font-family: var(--mono);
       font-size: 11.5px;
       font-weight: 500;
-      letter-spacing: 0.02em;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
     .topbar-launch:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .topbar-launch.is-solid {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000000;
+    }
+
+    .topbar-launch.is-solid:hover {
       background: var(--ink);
       border-color: var(--ink);
       color: #000000;
     }
 
-    /* Main Architectural Frame */
+    /* Page Container */
 
     .page {
-      max-width: 1080px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 0 24px 64px;
+      padding: 0 24px 56px;
     }
 
-    /* Hero */
+    /* Shared Section Heading */
 
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(300px, 368px);
-      gap: 44px;
-      align-items: center;
-      padding: 52px 0 52px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    h1 {
-      margin: 0 0 18px;
-      font-weight: 600;
-      font-size: clamp(1.9rem, 3.2vw, 2.45rem);
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-      text-wrap: balance;
-    }
-
-    .headline-accent {
-      display: block;
-      margin-top: 4px;
-      color: var(--ink-secondary);
-      font-weight: 400;
-      text-wrap: balance;
-    }
-
-    .lead {
-      margin: 0 0 24px;
-      max-width: 58ch;
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--ink-secondary);
-    }
-
-    .equation-card {
-      margin: 0;
-      padding: 15px 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      font-family: var(--mono);
-    }
-
-    .equation-line {
-      font-size: 12.5px;
-      line-height: 1.65;
-      color: var(--ink);
-      letter-spacing: 0.005em;
-      font-style: normal;
-    }
-
-    .equation-line + .equation-line {
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 14px;
-    }
-
-    .equation-line em {
-      font-style: italic;
-    }
-
-    .math-dist {
-      font-family: "STIX Two Math", "Cambria Math", "Noto Sans Math", Georgia, serif;
-      font-size: 1.06em;
-    }
-
-    .equation-note {
-      margin: 12px 0 0;
-      padding-top: 11px;
-      border-top: 1px solid var(--border);
-      font-size: 11.5px;
-      line-height: 1.6;
-      color: var(--ink-muted);
-    }
-
-    .equation-note em {
-      font-style: italic;
-    }
-
-    .eq-term {
-      color: var(--ink-secondary);
-    }
-
-    .cta-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin: 0 0 28px;
-    }
-
-    .launch-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      min-width: 268px;
-      height: 54px;
-      padding: 0 26px;
-      background: var(--green);
-      color: #000000;
-      border: 1px solid var(--green);
-      text-decoration: none;
-      font-size: 15.5px;
-      font-weight: 600;
-      letter-spacing: 0.005em;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-
-    .launch-btn:hover {
-      background: var(--ink);
-      color: #000000;
-      border-color: var(--ink);
-    }
-
-    .launch-arrow {
-      font-family: var(--mono);
-      font-size: 17px;
-      line-height: 1;
-      transition: transform 0.14s ease;
-    }
-
-    .launch-btn:hover .launch-arrow {
-      transform: translateX(4px);
-    }
-
-    /* Specimen Figure */
-
-    .specimen-box {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-    }
-
-    .specimen-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #000000;
-      overflow: hidden;
-    }
-
-    #hero-rnn {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .specimen-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      border-top: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 10.5px;
-      line-height: 1.4;
-      color: var(--ink-muted);
-    }
-
-    #specimen-status {
-      color: var(--ink-secondary);
-    }
-
-    .scale-legend {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .scale-var {
-      color: var(--ink-secondary);
-    }
-
-    .scale-ramp {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .scale-bar {
-      display: inline-block;
-      width: 88px;
-      height: 6px;
-      border: 1px solid var(--border-strong);
-      background: linear-gradient(90deg, var(--green) 0%, rgb(16,103,47) 12.5%, rgb(6,37,17) 25%, rgb(1,7,3) 37.5%, #000000 50%, rgb(6,3,8) 62.5%, rgb(36,16,45) 75%, rgb(100,45,124) 87.5%, var(--purple) 100%);
-    }
-
-    /* Shared Section Typography */
-
-    .section-label {
+    .section-heading {
       margin: 0 0 22px;
-      font-family: var(--mono);
-      font-size: 10.5px;
+      font-family: var(--sans);
+      font-size: 1.22rem;
       font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
 
-    /* Theoretical Context */
-
-    .context-section {
-      padding: 40px 0 44px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .context-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .context-grid .col-left {
-      padding-right: 40px;
-      border-right: 1px solid var(--border);
-    }
-
-    .context-grid .col-right {
-      padding-left: 40px;
-    }
-
-    .col-heading {
-      margin: 0 0 12px;
-      font-size: 15px;
+    .subsection-heading {
+      margin: 0 0 10px;
+      font-size: 14.5px;
       font-weight: 500;
       line-height: 1.35;
       letter-spacing: -0.01em;
       color: var(--ink);
     }
 
-    .prose {
+    .body-copy {
       margin: 0;
       font-size: 14px;
-      line-height: 1.65;
+      line-height: 1.62;
       color: var(--ink-secondary);
     }
 
-    .prose + .prose {
+    .body-copy + .body-copy {
       margin-top: 12px;
     }
 
-    /* Reproducible Experiments & Instruments */
+    /* Shared Diagram Frame */
 
-    .columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .columns .col {
-      padding: 40px 0 44px;
-    }
-
-    .columns .col-left {
-      padding-right: 40px;
-      border-right: 1px solid var(--border);
-    }
-
-    .columns .col-right {
-      padding-left: 40px;
-    }
-
-    .item-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .numbered-item {
-      display: grid;
-      grid-template-columns: 28px minmax(0, 1fr);
-      gap: 10px;
-      align-items: baseline;
-    }
-
-    .item-index {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-      letter-spacing: 0.04em;
-    }
-
-    .item-title {
-      display: block;
-      margin: 0 0 5px;
-      font-size: 14.5px;
-      font-weight: 500;
-      line-height: 1.35;
-      color: var(--ink);
-    }
-
-    .item-desc {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--ink-secondary);
-    }
-
-    .item-desc em {
-      font-style: italic;
-    }
-
-    /* Pedagogical Primer (Neuron -> Ball -> Motor) */
-
-    .primer-section {
-      padding: 40px 0 44px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .primer-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-      align-items: start;
-    }
-
-    .primer-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .primer-step-head {
-      display: flex;
-      align-items: baseline;
-      gap: 9px;
-      margin: 0 0 6px;
-    }
-
-    .primer-step-head .item-title {
-      margin: 0;
-    }
-
-    /* Controlling & Listening Feature Sections */
-
-    .feature-section {
-      padding: 40px 0 44px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-      gap: 40px;
-      align-items: center;
-    }
-
-    .feature-grid.is-text-left {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-    }
-
-    .feature-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .feature-head {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 5px;
-    }
-
-    .channel-swatch {
-      width: 7px;
-      height: 7px;
-      flex: 0 0 7px;
-      display: inline-block;
-    }
-
-    .swatch-red {
-      background: #ef4444;
-    }
-
-    .swatch-purple {
-      background: var(--purple);
-    }
-
-    .swatch-green {
-      background: var(--green);
-    }
-
-    .swatch-neutral {
-      background: var(--ink-muted);
-    }
-
-    .feature-head .item-title {
-      margin: 0;
-    }
-
-    .keymap-figure {
+    .diagram-frame {
       margin: 0;
       display: flex;
       flex-direction: column;
@@ -581,18 +214,19 @@
       border: 1px solid var(--border);
     }
 
-    .keymap-shot-wrap {
+    .diagram-stage {
       background: #000000;
       overflow: hidden;
     }
 
-    .keymap-shot {
+    .schematic-svg {
       display: block;
       width: 100%;
       height: auto;
+      font-family: var(--mono);
     }
 
-    .keymap-caption {
+    .diagram-caption {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -606,14 +240,295 @@
       color: var(--ink-muted);
     }
 
-    .keymap-caption-primary {
+    .diagram-caption-primary {
       color: var(--ink-secondary);
     }
 
-    /* Selected Literature */
+    /* Hero */
 
-    .refs-section {
-      padding: 40px 0 44px;
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 348px);
+      gap: 48px;
+      align-items: center;
+      padding: 48px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-weight: 600;
+      font-size: clamp(2rem, 3.5vw, 2.65rem);
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      color: var(--ink);
+    }
+
+    .headline-accent {
+      display: block;
+      margin-top: 6px;
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink-secondary);
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      max-width: 52ch;
+      font-size: 16px;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 22px;
+    }
+
+    .launch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      min-width: 248px;
+      height: 52px;
+      padding: 0 24px;
+      background: var(--green);
+      color: #000000;
+      border: 1px solid var(--green);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .launch-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #000000;
+    }
+
+    .launch-arrow {
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1;
+      transition: transform 0.14s ease;
+    }
+
+    .launch-btn:hover .launch-arrow {
+      transform: translateX(4px);
+    }
+
+    .secondary-link {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 2px;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .secondary-link:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .specimen-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    #hero-rnn {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .specimen-caption {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+
+    .scale-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scale-ramp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scale-bar {
+      display: inline-block;
+      width: 84px;
+      height: 6px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(
+        90deg,
+        var(--green) 0%,
+        rgb(16, 103, 47) 12.5%,
+        rgb(6, 37, 17) 25%,
+        rgb(1, 7, 3) 37.5%,
+        #000000 50%,
+        rgb(6, 3, 8) 62.5%,
+        rgb(36, 16, 45) 75%,
+        rgb(100, 45, 124) 87.5%,
+        var(--purple) 100%
+      );
+    }
+
+    /* Section Bands */
+
+    .band {
+      padding: 44px 0 46px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* How It Works Primer */
+
+    .primer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .primer-step {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .primer-title {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    /* Driving & Listening Sections */
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .split-grid.is-text-left {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feature-title {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    /* Model, Context & Literature */
+
+    .model-band {
+      padding: 44px 0 40px;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .equation-card {
+      margin: 0 0 22px;
+      padding: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      overflow-x: auto;
+    }
+
+    .equation-line {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 8px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .equation-line + .equation-line {
+      margin-top: 6px;
+    }
+
+    .equation-line em,
+    .equation-note em {
+      font-style: italic;
+    }
+
+    .math-dist {
+      font-family: "STIX Two Math", "Cambria Math", "Noto Sans Math", Georgia, serif;
+      font-size: 1.06em;
+    }
+
+    .equation-note {
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .eq-term {
+      color: var(--ink-secondary);
+    }
+
+    .views-note {
+      margin: 0;
+    }
+
+    .refs-wrap {
+      margin-top: 34px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
     }
 
     .ref-list {
@@ -622,16 +537,16 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
     }
 
     .ref-list li {
       display: grid;
-      grid-template-columns: 28px minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 8px;
       align-items: baseline;
       font-size: 13.5px;
-      line-height: 1.6;
+      line-height: 1.55;
       color: var(--ink-secondary);
     }
 
@@ -664,18 +579,12 @@
     /* Footer */
 
     .page-footer {
-      padding-top: 24px;
+      padding-top: 22px;
       border-top: 1px solid var(--border);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 24px;
-    }
-
-    .footer-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      gap: 20px;
     }
 
     .footer-author {
@@ -683,7 +592,6 @@
       font-size: 12px;
       color: var(--ink-secondary);
       text-decoration: none;
-      align-self: flex-start;
       transition: color 0.12s ease;
     }
 
@@ -691,59 +599,79 @@
       color: var(--ink);
     }
 
-    .footer-note {
-      margin: 0;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--ink-muted);
-    }
-
     .footer-launch {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      height: 42px;
-      padding: 0 20px;
-      background: var(--green);
-      border: 1px solid var(--green);
-      color: #000000;
+      height: 38px;
+      padding: 0 16px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
       text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 0.14s ease, color 0.14s ease;
     }
 
     .footer-launch:hover {
-      background: var(--ink);
       border-color: var(--ink);
-      color: #000000;
+      color: var(--ink);
     }
 
     /* Responsive */
 
     @media (max-width: 820px) {
       .topbar {
-        padding: 0 14px;
+        padding: 0 16px;
       }
 
-      .topbar-mark {
+      .topbar-author {
         display: none;
       }
 
       .page {
-        padding: 0 18px 48px;
+        padding: 0 18px 44px;
       }
 
       .hero {
         grid-template-columns: 1fr;
-        gap: 32px;
-        padding: 32px 0 40px;
+        gap: 26px;
+        padding: 26px 0 34px;
+      }
+
+      .lead {
+        font-size: 15px;
+        margin-bottom: 20px;
       }
 
       .launch-btn {
         width: 100%;
         min-width: 0;
+        height: 48px;
+      }
+
+      .hero .diagram-frame {
+        max-width: 300px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .band {
+        padding: 34px 0 36px;
+      }
+
+      .model-band {
+        padding: 34px 0 32px;
+      }
+
+      .primer-grid,
+      .split-grid,
+      .split-grid.is-text-left,
+      .model-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
       }
 
       .equation-card {
@@ -751,75 +679,23 @@
       }
 
       .equation-line {
-        font-size: 10.5px;
+        flex-direction: column;
+        font-size: 10.8px;
+        line-height: 1.6;
+      }
+
+      .equation-line > span + span {
+        padding-left: 14px;
       }
 
       .ref-doi {
         font-size: 11.5px;
       }
 
-      .specimen-box {
-        max-width: 368px;
-        width: 100%;
-      }
-
-      .context-section {
-        padding: 32px 0 36px;
-      }
-
-      .context-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .context-grid .col-left {
-        padding-right: 0;
-        padding-bottom: 28px;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .context-grid .col-right {
-        padding-left: 0;
-        padding-top: 28px;
-      }
-
-      .columns {
-        grid-template-columns: 1fr;
-      }
-
-      .columns .col {
-        padding: 32px 0 36px;
-      }
-
-      .columns .col-left {
-        padding-right: 0;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .columns .col-right {
-        padding-left: 0;
-      }
-
-      .primer-section,
-      .feature-section {
-        padding: 32px 0 36px;
-      }
-
-      .primer-grid,
-      .feature-grid,
-      .feature-grid.is-text-left {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-
-      .refs-section {
-        padding: 32px 0 36px;
-      }
-
       .page-footer {
         flex-direction: column;
-        gap: 16px;
+        align-items: flex-start;
+        gap: 14px;
       }
 
       .footer-launch {
@@ -834,63 +710,46 @@
   <header class="topbar">
     <a class="back-link" href="../">← jbmelander.com</a>
     <div class="topbar-right">
-      <span class="topbar-mark">Joshua B. Melander</span>
-      <a class="topbar-launch" href="app/">Launch →</a>
+      <span class="topbar-author">Joshua B. Melander</span>
+      <a class="topbar-launch" id="topbar-launch" href="app/">Launch →</a>
     </div>
   </header>
 
   <main class="page">
     <section class="hero">
       <div>
-        <p class="eyebrow">Random Recurrent Neural Networks</p>
-
         <h1>
           RNN Observatory
           <span class="headline-accent">Dynamics near the edge of chaos</span>
         </h1>
 
         <p class="lead">
-          An interactive dynamical-systems simulator for random recurrent neural networks. Recurrent weights are drawn i.i.d. with variance scaled to <span style="white-space:nowrap"><em>G</em><sup>2</sup> / [<em>p</em>(<em>N</em> − 1)]</span> so the eigenvalue bulk fills the complex disk of radius <em>G</em>. For <code>tanh</code> networks, crossing <em>G</em><sub>c</sub> = 1 transitions the autonomous system from exponential decay through critical slowing into sustained, high-dimensional deterministic chaos given any nonzero initial state or perturbation.
+          A browser simulator for random recurrent neural networks. Poke waves across hundreds of interconnected neurons, drive the population with your keyboard, a metronome, or a webcam, and listen to single units cross threshold in real time.
         </p>
 
         <div class="cta-row">
-          <a class="launch-btn" href="app/">
+          <a class="launch-btn" id="hero-launch" href="app/">
             <span>Launch Observatory</span>
             <span class="launch-arrow" aria-hidden="true">→</span>
           </a>
-        </div>
-
-        <div class="equation-card" role="group" aria-label="Network dynamics equations">
-          <div class="equation-line">
-            <em>h</em>(<em>t</em> + 1) = (1 − <em>α</em>) <em>h</em>(<em>t</em>) + <em>α</em> <em>φ</em>(<em>W</em> <em>h</em>(<em>t</em>) + <em>I</em>(<em>t</em>) <span style="white-space:nowrap">+ <em>σ</em> <em>ξ</em>(<em>t</em>))</span>
-          </div>
-          <div class="equation-line">
-            <span><em>W</em><sub>ij</sub> ~ <span class="math-dist">𝒩</span>(0, <span style="white-space:nowrap"><em>G</em><sup>2</sup> / [<em>p</em>(<em>N</em> − 1)])</span> with prob. <span style="white-space:nowrap"><em>p</em> = 1 − <em>s</em>,</span></span>
-            <span style="white-space:nowrap"><em>W</em><sub>ii</sub> = 0 ⇒ <em>ρ</em>(<em>W</em>) ≈ <em>G</em></span>
-          </div>
-          <p class="equation-note">
-            <span class="eq-term"><em>φ</em> = tanh:</span> <em>G</em><sub>c</sub> = 1 (<em>G</em> &lt; 1 decay, <em>G</em> ≈ 1 critical slowing, <em>G</em> &gt; 1 chaos).
-            <span class="eq-term">Centered sigmoid 2<em>σ</em>(<em>u</em>) − 1:</span> <em>G</em><sub>c</sub> = 2.
-            <span class="eq-term">ReLU:</span> diverges above criticality (<em>G</em><sub>c</sub> = √2 at <em>α</em> = 1).
-            Integration step <em>α</em> ∈ (0, 1] (retention 1 − <em>α</em>, decay timescale ~1/<em>α</em> steps).
-          </p>
+          <a class="secondary-link" href="#model">Model &amp; literature ↓</a>
         </div>
       </div>
 
-      <figure class="specimen-box">
+      <figure class="diagram-frame">
         <div class="specimen-stage">
           <img
             id="hero-rnn"
             src="rnn_specimen.svg"
             width="1000"
             height="1000"
-            alt="Simulated N=1600, p=0.10, G=1.45, alpha=0.25 chaotic tanh random recurrent neural network plotted on a circular disk and ordered by PC1–PC2 dynamical phase (70.0% variance explained)"
+            alt="Simulated chaotic tanh random recurrent neural network with 1600 neurons, G=1.45, and alpha=0.25 plotted on a circular disk by PC1-PC2 dynamical phase"
           />
         </div>
-        <figcaption class="specimen-footer">
-          <span id="specimen-status" style="white-space:nowrap">Simulated · N=1600 · p=0.10 · G=1.45 · α=0.25</span>
+        <figcaption class="specimen-caption">
+          <span class="diagram-caption-primary">Simulated <code>tanh</code> (N=1600, G=1.45, α=0.25)</span>
           <span class="scale-legend">
-            <span class="scale-var"><em>h</em><sub>i</sub> · PC1–PC2 phase</span>
+            <span><em>h</em><sub>i</sub> by PC1–PC2 phase</span>
             <span class="scale-ramp">
               <span>−1</span>
               <span class="scale-bar" aria-hidden="true"></span>
@@ -901,301 +760,485 @@
       </figure>
     </section>
 
-    <section class="primer-section" aria-label="How a random recurrent network works">
-      <h2 class="section-label">How it works</h2>
+    <section class="band" aria-labelledby="how-heading">
+      <h2 class="section-heading" id="how-heading">How it works</h2>
       <div class="primer-grid">
-        <article class="primer-card">
-          <figure class="keymap-figure">
-            <div class="keymap-shot-wrap">
-              <img
-                class="keymap-shot"
-                src="schematic_neuron.svg"
-                width="340"
-                height="220"
-                alt="Single neuron schematic showing incoming excitatory and inhibitory weights entering a circular soma that applies a nonlinear activation and sends output activity out along an axon arrow"
-              />
+        <article class="primer-step">
+          <figure class="diagram-frame">
+            <div class="diagram-stage">
+              <!-- BEGIN:schematic_neuron -->
+<svg class="schematic-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" role="img" aria-label="Single neuron schematic showing positive purple and negative green weighted inputs entering a circular soma with a nonlinear curve and exiting along an axon arrow">
+  <rect width="360" height="225" fill="#000000"/>
+
+  <text x="18" y="20" fill="#8b8b96" font-size="10.5">Inputs</text>
+  <text x="176" y="20" text-anchor="middle" fill="#8b8b96" font-size="10.5">Soma</text>
+  <text x="342" y="20" text-anchor="end" fill="#8b8b96" font-size="10.5">Axon</text>
+
+  <g><path d="M38.0,56.0 C82.0,56.0 116.3,93.6 150.3,93.6" fill="none" stroke="#ce5cff" stroke-width="2.4" stroke-opacity="0.9"/><circle cx="34.0" cy="56.0" r="3.8" fill="#ce5cff"/><text x="46.0" y="48.0" fill="#ce5cff" font-size="10.5">+w<tspan dy="2.5" font-size="8.5">1</tspan></text><path d="M38.0,94.0 C82.0,94.0 110.2,106.5 144.2,106.5" fill="none" stroke="#20d460" stroke-width="1.8" stroke-opacity="0.9"/><circle cx="34.0" cy="94.0" r="3.8" fill="#20d460"/><text x="46.0" y="86.0" fill="#20d460" font-size="10.5">−w<tspan dy="2.5" font-size="8.5">2</tspan></text><path d="M38.0,132.0 C82.0,132.0 110.2,119.5 144.2,119.5" fill="none" stroke="#ce5cff" stroke-width="1.3" stroke-opacity="0.9"/><circle cx="34.0" cy="132.0" r="3.8" fill="#ce5cff"/><text x="46.0" y="124.0" fill="#ce5cff" font-size="10.5">+w<tspan dy="2.5" font-size="8.5">3</tspan></text><path d="M38.0,170.0 C82.0,170.0 116.3,132.4 150.3,132.4" fill="none" stroke="#20d460" stroke-width="2.2" stroke-opacity="0.9"/><circle cx="34.0" cy="170.0" r="3.8" fill="#20d460"/><text x="46.0" y="162.0" fill="#20d460" font-size="10.5">−w<tspan dy="2.5" font-size="8.5">4</tspan></text></g>
+
+  <g>
+    <line x1="207.0" y1="113.0" x2="312" y2="113.0" stroke="#f0f0f3" stroke-width="2.2"/>
+    <polygon points="324,113 310,106.5 310,119.5" fill="#f0f0f3"/>
+    <path d="M276,113 C288,113 296,94 313,90" fill="none" stroke="#f0f0f3" stroke-width="1.1" stroke-opacity="0.38"/>
+    <path d="M276,113 C288,113 296,132 313,136" fill="none" stroke="#f0f0f3" stroke-width="1.1" stroke-opacity="0.38"/>
+    <circle cx="315" cy="90" r="2.2" fill="#f0f0f3" fill-opacity="0.45"/>
+    <circle cx="315" cy="136" r="2.2" fill="#f0f0f3" fill-opacity="0.45"/>
+    <text x="256" y="97" text-anchor="middle" fill="#f0f0f3" font-size="11">output</text>
+    <text x="256" y="135" text-anchor="middle" fill="#b4b4be" font-size="11">h<tspan dy="2.5" font-size="8.5">i</tspan></text>
+  </g>
+
+  <g>
+    <circle cx="176.0" cy="113.0" r="36.0" fill="none" stroke="#f0f0f3" stroke-width="1" stroke-opacity="0.22"/>
+    <circle cx="176.0" cy="113.0" r="31.0" fill="#0b0b0e" stroke="#f0f0f3" stroke-width="1.8"/>
+    <line x1="159.0" y1="113.0" x2="193.0" y2="113.0" stroke="#2c2c36" stroke-width="0.8"/>
+    <line x1="176.0" y1="97.0" x2="176.0" y2="129.0" stroke="#2c2c36" stroke-width="0.8"/>
+    <path d="M 161.0,125.9 L 162.2,125.8 L 163.5,125.7 L 164.8,125.5 L 166.0,125.2 L 167.2,124.8 L 168.5,124.2 L 169.8,123.3 L 171.0,122.1 L 172.2,120.4 L 173.5,118.3 L 174.8,115.8 L 176.0,113.0 L 177.2,110.2 L 178.5,107.7 L 179.8,105.6 L 181.0,103.9 L 182.2,102.7 L 183.5,101.8 L 184.8,101.2 L 186.0,100.8 L 187.2,100.5 L 188.5,100.3 L 189.8,100.2 L 191.0,100.1" fill="none" stroke="#f0f0f3" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <text x="176" y="206" text-anchor="middle" fill="#b4b4be" font-size="11">h<tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> = φ( Σ w</tspan><tspan dy="2.5" font-size="8.5">ij</tspan><tspan dy="-2.5"> h</tspan><tspan dy="2.5" font-size="8.5">j</tspan><tspan dy="-2.5"> )</tspan></text>
+</svg>
+          <!-- END:schematic_neuron -->
             </div>
           </figure>
           <div>
-            <div class="primer-step-head">
-              <span class="item-index">01</span>
-              <strong class="item-title">One neuron</strong>
-            </div>
-            <p class="item-desc">
+            <h3 class="primer-title"><span class="step-num">1.</span> One neuron</h3>
+            <p class="body-copy">
               This is a single neuron. Incoming signals are multiplied by positive or negative weights, summed at the soma, and passed through a nonlinear curve to produce its output activity down the axon.
             </p>
           </div>
         </article>
 
-        <article class="primer-card">
-          <figure class="keymap-figure">
-            <div class="keymap-shot-wrap">
-              <img
-                class="keymap-shot"
-                src="schematic_ball.svg"
-                width="340"
-                height="220"
-                alt="Hundreds of neurons placed in a circular ball with random recurrent connections, highlighting the single neuron from step one embedded inside the web of feedback loops"
-              />
+        <article class="primer-step">
+          <figure class="diagram-frame">
+            <div class="diagram-stage">
+              <!-- BEGIN:schematic_ball -->
+<svg class="schematic-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" role="img" aria-label="Ball of over a hundred neurons wired with random positive and negative feedback, highlighting the single neuron from the first panel embedded inside W">
+  <rect width="360" height="225" fill="#000000"/>
+
+  <circle cx="188.0" cy="108.0" r="84.0" fill="#050507" stroke="#2d2d36" stroke-width="1.2"/>
+
+  <g><path d="M258.0,90.3 Q221.6,111.9 194.9,148.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M172.4,130.2 Q194.2,136.9 217.4,140.4" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M209.7,86.4 Q224.6,117.8 232.1,149.2" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M196.1,118.6 Q168.1,106.8 114.6,113.4" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M232.9,120.3 Q187.5,96.1 163.5,69.1" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M175.1,72.2 Q178.3,115.1 205.6,138.6" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M146.7,142.2 Q203.7,118.9 249.3,119.5" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M139.4,155.4 Q184.3,107.4 245.3,69.0" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M233.5,67.1 Q193.1,93.1 134.4,95.7" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M146.7,142.2 Q145.1,115.3 128.1,85.5" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M138.9,76.1 Q168.1,91.0 179.0,90.7" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M182.0,169.3 Q159.2,147.4 134.7,141.2" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M245.3,69.0 Q209.3,85.9 158.2,109.2" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M240.3,130.2 Q171.3,103.9 128.1,85.5" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M184.4,80.1 Q203.2,125.5 194.9,148.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M179.0,90.7 Q173.2,73.5 169.1,45.6" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M143.9,103.9 Q130.0,99.6 138.9,76.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M176.4,36.0 Q162.7,27.5 153.8,46.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M209.7,86.4 Q241.5,119.5 254.9,130.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M149.9,118.0 Q177.2,123.6 195.2,131.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M236.3,80.6 Q235.7,81.3 213.6,102.4" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M123.4,137.1 Q169.5,86.2 238.8,54.2" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M127.6,153.0 Q179.7,147.0 222.3,126.0" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M233.5,67.1 Q219.2,51.2 191.8,39.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M249.3,119.5 Q254.8,86.0 238.8,54.2" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M188.2,64.9 Q214.0,95.4 218.9,152.9" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M245.3,69.0 Q213.8,82.1 209.7,86.4" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M221.3,92.6 Q212.3,71.3 226.7,54.1" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M123.4,121.5 Q144.4,100.8 177.5,58.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M176.4,36.0 Q147.2,97.1 123.4,137.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M186.9,182.3 Q184.8,176.4 194.9,148.1" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M138.9,76.1 Q146.0,64.0 163.5,69.1" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M235.0,93.5 Q200.7,75.3 153.8,46.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M123.4,137.1 Q174.1,86.9 216.1,42.6" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M127.6,153.0 Q157.8,157.4 194.9,148.1" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M139.4,155.4 Q186.6,136.6 244.4,141.4" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M209.7,86.4 Q180.0,105.7 158.2,109.2" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M245.5,153.4 Q201.6,108.9 150.8,58.4" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M138.9,76.1 Q173.9,99.3 189.0,96.8" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M137.1,64.3 Q180.9,117.1 245.5,153.4" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M146.1,129.5 Q167.6,116.6 179.0,90.7" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M162.9,150.9 Q189.7,135.4 195.2,131.1" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M160.0,166.4 Q195.0,151.7 216.8,164.7" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M238.8,54.2 Q212.5,104.9 186.5,139.5" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M176.4,36.0 Q170.0,65.3 167.7,116.4" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M211.5,175.5 Q238.3,138.7 247.8,84.0" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M247.8,84.0 Q237.5,129.7 245.5,153.4" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M202.1,99.0 Q206.7,80.1 183.3,48.3" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M245.3,69.0 Q199.7,117.0 170.7,161.2" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M163.5,69.1 Q192.3,74.5 236.3,80.6" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/><path d="M127.3,107.4 Q159.0,93.6 177.5,58.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M137.2,114.3 Q185.0,118.1 255.5,105.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M160.0,166.4 Q195.9,118.9 223.7,80.9" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M151.0,70.5 Q178.4,100.5 205.6,138.6" fill="none" stroke="#ce5cff" stroke-width="0.8" stroke-opacity="0.16"/><path d="M124.7,73.9 Q162.2,68.7 175.1,72.2" fill="none" stroke="#20d460" stroke-width="0.8" stroke-opacity="0.16"/></g>
+  <g><path d="M124.7,73.9 Q140.7,92.1 163.7,99.3" fill="none" stroke="#ce5cff" stroke-width="1.5" stroke-opacity="0.9"/><path d="M114.6,113.4 Q139.2,116.8 162.0,106.9" fill="none" stroke="#20d460" stroke-width="1.5" stroke-opacity="0.9"/><path d="M139.4,155.4 Q158.8,138.9 166.8,114.7" fill="none" stroke="#ce5cff" stroke-width="1.5" stroke-opacity="0.9"/><path d="M183.3,48.3 Q172.8,70.2 175.1,94.3" fill="none" stroke="#20d460" stroke-width="1.5" stroke-opacity="0.9"/></g>
+  <g><path d="M183.5,101.3 Q210.5,99.5 231.6,82.5" fill="none" stroke="#f0f0f3" stroke-width="1.6" stroke-opacity="0.92"/><polygon points="231.6,82.5 229.4,87.8 225.9,83.5" fill="#f0f0f3"/><path d="M184.0,108.1 Q204.2,120.7 228.0,119.1" fill="none" stroke="#f0f0f3" stroke-width="1.6" stroke-opacity="0.92"/><polygon points="228.0,119.1 223.1,122.2 222.7,116.7" fill="#f0f0f3"/><path d="M178.1,115.4 Q182.1,141.2 200.3,159.9" fill="none" stroke="#f0f0f3" stroke-width="1.6" stroke-opacity="0.92"/><polygon points="200.3,159.9 194.8,158.1 198.7,154.3" fill="#f0f0f3"/></g>
+  <g><circle cx="193.0" cy="108.0" r="2.8" fill="#24242e"/><circle cx="181.6" cy="113.9" r="2.8" fill="#2a2a34"/><circle cx="189.0" cy="96.8" r="2.8" fill="#30303b"/><circle cx="196.1" cy="118.6" r="2.8" fill="#24242e"/><circle cx="202.1" cy="99.0" r="2.8" fill="#30303b"/><circle cx="183.3" cy="125.6" r="2.8" fill="#24242e"/><circle cx="179.0" cy="90.7" r="2.8" fill="#2a2a34"/><circle cx="207.5" cy="115.1" r="2.8" fill="#30303b"/><circle cx="167.7" cy="116.4" r="2.8" fill="#24242e"/><circle cx="197.8" cy="87.1" r="2.8" fill="#2a2a34"/><circle cx="195.2" cy="131.1" r="2.8" fill="#30303b"/><circle cx="166.2" cy="95.4" r="2.8" fill="#24242e"/><circle cx="213.6" cy="102.4" r="2.8" fill="#2a2a34"/><circle cx="172.4" cy="130.2" r="2.8" fill="#30303b"/><circle cx="184.4" cy="80.1" r="2.8" fill="#24242e"/><circle cx="210.2" cy="126.7" r="2.8" fill="#2a2a34"/><circle cx="158.2" cy="109.2" r="2.8" fill="#30303b"/><circle cx="209.7" cy="86.4" r="2.8" fill="#24242e"/><circle cx="186.5" cy="139.5" r="2.8" fill="#2a2a34"/><circle cx="167.3" cy="83.2" r="2.8" fill="#30303b"/><circle cx="220.8" cy="112.4" r="2.8" fill="#24242e"/><circle cx="160.2" cy="127.3" r="2.8" fill="#2a2a34"/><circle cx="195.6" cy="74.3" r="2.8" fill="#30303b"/><circle cx="205.6" cy="138.6" r="2.8" fill="#24242e"/><circle cx="153.7" cy="97.1" r="2.8" fill="#2a2a34"/><circle cx="221.3" cy="92.6" r="2.8" fill="#30303b"/><circle cx="173.6" cy="142.5" r="2.8" fill="#24242e"/><circle cx="175.1" cy="72.2" r="2.8" fill="#2a2a34"/><circle cx="222.3" cy="126.0" r="2.8" fill="#30303b"/><circle cx="149.9" cy="118.0" r="2.8" fill="#24242e"/><circle cx="209.7" cy="74.3" r="2.8" fill="#2a2a34"/><circle cx="194.9" cy="148.1" r="2.8" fill="#30303b"/><circle cx="155.4" cy="82.7" r="2.8" fill="#24242e"/><circle cx="229.8" cy="104.5" r="2.8" fill="#2a2a34"/><circle cx="159.1" cy="139.2" r="2.8" fill="#30303b"/><circle cx="188.2" cy="64.9" r="2.8" fill="#24242e"/><circle cx="217.4" cy="140.4" r="2.8" fill="#2a2a34"/><circle cx="143.9" cy="103.9" r="2.8" fill="#30303b"/><circle cx="223.7" cy="80.9" r="2.8" fill="#24242e"/><circle cx="179.9" cy="152.7" r="2.8" fill="#2a2a34"/><circle cx="163.5" cy="69.1" r="2.8" fill="#30303b"/><circle cx="232.9" cy="120.3" r="3.6" fill="#0b0b0e" stroke="#f0f0f3" stroke-width="1.3"/><circle cx="146.1" cy="129.5" r="2.8" fill="#2a2a34"/><circle cx="204.5" cy="63.4" r="2.8" fill="#30303b"/><circle cx="206.1" cy="152.6" r="2.8" fill="#24242e"/><circle cx="144.0" cy="87.2" r="2.8" fill="#2a2a34"/><circle cx="235.0" cy="93.5" r="2.8" fill="#30303b"/><circle cx="162.9" cy="150.9" r="2.8" fill="#24242e"/><circle cx="177.5" cy="58.9" r="2.8" fill="#2a2a34"/><circle cx="229.3" cy="137.4" r="2.8" fill="#30303b"/><circle cx="137.2" cy="114.3" r="2.8" fill="#24242e"/><circle cx="221.5" cy="68.6" r="2.8" fill="#2a2a34"/><circle cx="189.9" cy="160.1" r="2.8" fill="#30303b"/><circle cx="151.0" cy="70.5" r="2.8" fill="#24242e"/><circle cx="241.1" cy="110.7" r="2.8" fill="#2a2a34"/><circle cx="146.7" cy="142.2" r="2.8" fill="#30303b"/><circle cx="195.5" cy="54.4" r="2.8" fill="#24242e"/><circle cx="218.9" cy="152.9" r="2.8" fill="#2a2a34"/><circle cx="134.4" cy="95.7" r="2.8" fill="#30303b"/><circle cx="236.3" cy="80.6" r="3.6" fill="#0b0b0e" stroke="#f0f0f3" stroke-width="1.3"/><circle cx="170.7" cy="161.2" r="2.8" fill="#2a2a34"/><circle cx="164.6" cy="56.7" r="2.8" fill="#30303b"/><circle cx="240.3" cy="130.2" r="2.8" fill="#24242e"/><circle cx="134.0" cy="127.1" r="2.8" fill="#2a2a34"/><circle cx="215.1" cy="57.0" r="2.8" fill="#30303b"/><circle cx="202.6" cy="164.3" r="3.6" fill="#0b0b0e" stroke="#f0f0f3" stroke-width="1.3"/><circle cx="138.9" cy="76.1" r="2.8" fill="#2a2a34"/><circle cx="246.2" cy="98.3" r="2.8" fill="#30303b"/><circle cx="151.4" cy="154.8" r="2.8" fill="#24242e"/><circle cx="183.3" cy="48.3" r="3.6" fill="#20d460"/><circle cx="232.1" cy="149.2" r="2.8" fill="#30303b"/><circle cx="127.3" cy="107.4" r="2.8" fill="#24242e"/><circle cx="233.5" cy="67.1" r="2.8" fill="#2a2a34"/><circle cx="182.0" cy="169.3" r="2.8" fill="#30303b"/><circle cx="150.8" cy="58.4" r="2.8" fill="#24242e"/><circle cx="249.3" cy="119.5" r="2.8" fill="#2a2a34"/><circle cx="134.7" cy="141.2" r="2.8" fill="#30303b"/><circle cx="205.0" cy="47.1" r="2.8" fill="#24242e"/><circle cx="216.8" cy="164.7" r="2.8" fill="#2a2a34"/><circle cx="128.1" cy="85.5" r="2.8" fill="#30303b"/><circle cx="247.8" cy="84.0" r="2.8" fill="#24242e"/><circle cx="160.0" cy="166.4" r="2.8" fill="#2a2a34"/><circle cx="169.1" cy="45.6" r="2.8" fill="#30303b"/><circle cx="244.4" cy="141.4" r="2.8" fill="#24242e"/><circle cx="123.4" cy="121.5" r="2.8" fill="#2a2a34"/><circle cx="226.7" cy="54.1" r="2.8" fill="#30303b"/><circle cx="195.9" cy="174.3" r="2.8" fill="#24242e"/><circle cx="137.1" cy="64.3" r="2.8" fill="#2a2a34"/><circle cx="255.5" cy="105.9" r="2.8" fill="#30303b"/><circle cx="139.4" cy="155.4" r="3.6" fill="#ce5cff"/><circle cx="191.8" cy="39.9" r="2.8" fill="#2a2a34"/><circle cx="231.4" cy="161.1" r="2.8" fill="#30303b"/><circle cx="119.7" cy="98.1" r="2.8" fill="#24242e"/><circle cx="245.3" cy="69.0" r="2.8" fill="#2a2a34"/><circle cx="172.0" cy="175.9" r="2.8" fill="#30303b"/><circle cx="153.8" cy="46.9" r="2.8" fill="#24242e"/><circle cx="254.9" cy="130.1" r="2.8" fill="#2a2a34"/><circle cx="123.4" cy="137.1" r="2.8" fill="#30303b"/><circle cx="216.1" cy="42.6" r="2.8" fill="#24242e"/><circle cx="211.5" cy="175.5" r="2.8" fill="#2a2a34"/><circle cx="124.7" cy="73.9" r="3.6" fill="#ce5cff"/><circle cx="258.0" cy="90.3" r="2.8" fill="#24242e"/><circle cx="148.2" cy="168.7" r="2.8" fill="#2a2a34"/><circle cx="176.4" cy="36.0" r="2.8" fill="#30303b"/><circle cx="245.5" cy="153.4" r="2.8" fill="#24242e"/><circle cx="114.6" cy="113.4" r="3.6" fill="#20d460"/><circle cx="238.8" cy="54.2" r="2.8" fill="#30303b"/><circle cx="186.9" cy="182.3" r="2.8" fill="#24242e"/><circle cx="138.4" cy="52.2" r="2.8" fill="#2a2a34"/><circle cx="262.6" cy="115.6" r="2.8" fill="#30303b"/><circle cx="127.6" cy="153.0" r="2.8" fill="#24242e"/><circle cx="202.3" cy="33.7" r="2.8" fill="#2a2a34"/><circle cx="227.8" cy="172.7" r="2.8" fill="#30303b"/><circle cx="114.6" cy="87.1" r="2.8" fill="#24242e"/></g>
+
+  <g>
+    <circle cx="173.1" cy="105.4" r="15" fill="none" stroke="#f0f0f3" stroke-width="1" stroke-opacity="0.28"/>
+    <circle cx="173.1" cy="105.4" r="11" fill="#0b0b0e" stroke="#f0f0f3" stroke-width="1.8"/>
+    <path d="M 167.5,110.1 L 168.4,110.0 L 169.4,109.8 L 170.3,109.4 L 171.2,108.6 L 172.2,107.2 L 173.1,105.4 L 174.0,103.5 L 175.0,102.2 L 175.9,101.4 L 176.8,100.9 L 177.8,100.7 L 178.7,100.6" fill="none" stroke="#f0f0f3" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <line x1="44" y1="44" x2="158.2" y2="98.3" stroke="#8b8b96" stroke-width="0.95" stroke-dasharray="2.5 2.5"/>
+  <text x="14" y="22" fill="#f0f0f3" font-size="10.5">Same neuron</text>
+  <text x="14" y="36" fill="#8b8b96" font-size="10.5">inside W</text>
+
+  <text x="188" y="213" text-anchor="middle" fill="#8b8b96" font-size="10.5">hundreds of units, random feedback</text>
+</svg>
+          <!-- END:schematic_ball -->
             </div>
           </figure>
           <div>
-            <div class="primer-step-head">
-              <span class="item-index">02</span>
-              <strong class="item-title">A randomly wired ball</strong>
-            </div>
-            <p class="item-desc">
-              Now place hundreds of these neurons into a ball and connect them to one another with random weights. That same neuron's axon feeds its neighbors, while their outputs loop back into it.
+            <h3 class="primer-title"><span class="step-num">2.</span> A randomly wired ball</h3>
+            <p class="body-copy">
+              Put hundreds of these neurons into a ball and connect them to one another with random weights. That same neuron's axon feeds its neighbors, and their outputs loop back into it.
             </p>
           </div>
         </article>
 
-        <article class="primer-card">
-          <figure class="keymap-figure">
-            <div class="keymap-shot-wrap">
-              <img
-                class="keymap-shot"
-                src="schematic_motor.svg"
-                width="340"
-                height="220"
-                alt="The recurrent neural network ball updating continuously step by step like a running motor, with interactive controls feeding in from the left and live traces and audio readouts exiting on the right"
-              />
+        <article class="primer-step">
+          <figure class="diagram-frame">
+            <div class="diagram-stage">
+              <!-- BEGIN:schematic_motor -->
+<svg class="schematic-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" role="img" aria-label="Self-updating dynamical core representing the recurrent network looping step by step from t to t plus 1, with Interact controls entering from the left and Observe trace and Listen audio exiting to the right">
+  <rect width="360" height="225" fill="#000000"/>
+
+  <text x="180" y="26" text-anchor="middle" fill="#f0f0f3" font-size="11">t → t + 1</text>
+
+  <!-- Dynamical core -->
+  <g>
+    <circle cx="180.0" cy="112.0" r="42" fill="#0a0a0e" stroke="#454552" stroke-width="1.4"/>
+    <circle cx="180.0" cy="112.0" r="34" fill="none" stroke="#1f1f26" stroke-width="1"/>
+    <text x="180.0" y="109" text-anchor="middle" fill="#f0f0f3" font-size="13">h(t)</text>
+    <text x="180.0" y="126" text-anchor="middle" fill="#8b8b96" font-size="10.5">N units</text>
+  </g>
+
+  <!-- Opposing clockwise motor-cycle arcs -->
+  <g>
+    <path d="M136.9,73.2 A58.0,58.0 0 0 1 221.7,71.7" fill="none" stroke="#e4e4ec" stroke-width="1.6"/><polygon points="224.8,74.9 217.2,72.7 222.9,67.2" fill="#e4e4ec"/>
+    <path d="M223.1,150.8 A58.0,58.0 0 0 1 138.3,152.3" fill="none" stroke="#e4e4ec" stroke-width="1.6"/><polygon points="135.2,149.1 142.8,151.3 137.1,156.8" fill="#e4e4ec"/>
+  </g>
+
+  <!-- Left: Interact -->
+  <g>
+    <text x="14" y="80" fill="#f0f0f3" font-size="11.5">Interact</text>
+    <text x="14" y="96" fill="#8b8b96" font-size="10.5">Poke, keys,</text>
+    <text x="14" y="110" fill="#8b8b96" font-size="10.5">beat, cam</text>
+    <line x1="14" y1="126" x2="108" y2="126" stroke="#b4b4be" stroke-width="1.5"/>
+    <polygon points="116,126 106,121.5 106,130.5" fill="#b4b4be"/>
+    <path d="M14,151 L26,151 L26,141 L38,141 L38,151 L52,151 L52,141 L64,141 L64,151 L86,151" fill="none" stroke="#8b8b96" stroke-width="1.25"/>
+  </g>
+
+  <!-- Right: Observe -->
+  <g>
+    <line x1="246" y1="126" x2="263" y2="126" stroke="#b4b4be" stroke-width="1.5"/>
+    <polygon points="271,126 261,121.5 261,130.5" fill="#b4b4be"/>
+    <text x="274" y="80" fill="#f0f0f3" font-size="11.5">Observe</text>
+    <path d="M 274.0,104.0 L 276.7,99.5 L 279.3,95.9 L 282.0,94.2 L 284.7,94.6 L 287.3,96.8 L 290.0,100.3 L 292.7,104.1 L 295.3,107.4 L 298.0,109.5 L 300.7,110.2 L 303.3,109.6 L 306.0,108.0 L 308.7,105.9 L 311.3,103.9 L 314.0,102.3 L 316.7,101.2 L 319.3,100.8 L 322.0,100.9 L 324.7,101.6 L 327.3,102.7 L 330.0,104.1 L 332.7,105.7 L 335.3,107.3 L 338.0,108.6 L 340.7,109.0 L 343.3,108.4 L 346.0,106.6" fill="none" stroke="#e8e8ee" stroke-width="1.4" stroke-linejoin="round"/>
+    <line x1="274" y1="123" x2="346" y2="123" stroke="#222228" stroke-width="0.9"/>
+    <g transform="translate(275, 139)" fill="none" stroke="#b4b4be" stroke-width="1.2">
+      <path d="M0,-3 L4,-3 L8,-7 L8,7 L4,3 L0,3 Z" fill="#b4b4be" stroke="none"/>
+      <path d="M12,-4 A6,6 0 0 1 12,4"/>
+      <path d="M16,-7 A10,10 0 0 1 16,7" stroke-opacity="0.65"/>
+    </g>
+    <text x="299" y="143" fill="#8b8b96" font-size="10.5">Listen</text>
+  </g>
+
+  <text x="180" y="212" text-anchor="middle" fill="#8b8b96" font-size="10.5">self-updating loop</text>
+</svg>
+          <!-- END:schematic_motor -->
             </div>
           </figure>
           <div>
-            <div class="primer-step-head">
-              <span class="item-index">03</span>
-              <strong class="item-title">Running like a motor</strong>
-            </div>
-            <p class="item-desc">
-              Step every neuron forward together and the ball updates its own activity continuously like a motor—sustaining waves, rhythms, and chaos that you can poke, drive, listen to, and observe live.
+            <h3 class="primer-title"><span class="step-num">3.</span> Running like a motor</h3>
+            <p class="body-copy">
+              Step every neuron forward together and the ball updates its own activity continuously like a motor, sustaining waves, rhythms, and chaos that you can drive, listen to, and observe live.
             </p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="feature-section" aria-label="Controlling the network">
-      <h2 class="section-label">Controlling the network</h2>
-      <div class="feature-grid">
-        <figure class="keymap-figure">
-          <div class="keymap-shot-wrap">
-            <img
-              class="keymap-shot"
-              src="schematic_control.svg"
-              width="620"
-              height="340"
-              alt="Schematic of external inputs driving the recurrent network: custom keyboard keymaps, BPM-locked metronome pulses, and spatial poke or camera inputs projecting through scaled weights onto subsets of neurons on the circular disk"
-            />
+    <section class="band" aria-labelledby="driving-heading">
+      <h2 class="section-heading" id="driving-heading">Driving the network</h2>
+      <div class="split-grid">
+        <figure class="diagram-frame">
+          <div class="diagram-stage">
+            <!-- BEGIN:schematic_control -->
+<svg class="schematic-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 315" width="540" height="315" role="img" aria-label="External input pathways driving the recurrent network disk: Keymaps targeting a red subset, Metronome targeting a ringed subset, and Poke and camera targeting a spatial patch">
+  <rect width="540" height="315" fill="#000000"/>
+
+  <text x="16" y="19" fill="#8b8b96" font-size="10.5">Input channels</text>
+  <text x="220" y="19" fill="#8b8b96" font-size="10.5">Scaled drive</text>
+  <text x="426" y="19" text-anchor="middle" fill="#8b8b96" font-size="10.5">Target neurons</text>
+
+  <!-- Curved projection lines behind disk dots -->
+  <g>
+    <path d="M204.0,71.0 C258.0,71.0 345.4,102.2 393.4,102.2" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-opacity="0.68"/><path d="M204.0,71.0 C258.0,71.0 373.2,116.9 421.2,116.9" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-opacity="0.68"/><path d="M204.0,71.0 C258.0,71.0 319.4,126.2 367.4,126.2" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-opacity="0.68"/><path d="M204.0,71.0 C258.0,71.0 348.9,137.2 396.9,137.2" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-opacity="0.68"/><path d="M204.0,71.0 C258.0,71.0 338.3,155.6 386.3,155.6" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-opacity="0.68"/>
+    <path d="M204.0,159.0 C258.0,159.0 406.8,109.1 454.8,109.1" fill="none" stroke="#b4b4be" stroke-width="1.2" stroke-opacity="0.62" stroke-dasharray="3 2.5"/><path d="M204.0,159.0 C258.0,159.0 407.0,125.2 455.0,125.2" fill="none" stroke="#b4b4be" stroke-width="1.2" stroke-opacity="0.62" stroke-dasharray="3 2.5"/><path d="M204.0,159.0 C258.0,159.0 422.4,133.5 470.4,133.5" fill="none" stroke="#b4b4be" stroke-width="1.2" stroke-opacity="0.62" stroke-dasharray="3 2.5"/><path d="M204.0,159.0 C258.0,159.0 412.1,146.5 460.1,146.5" fill="none" stroke="#b4b4be" stroke-width="1.2" stroke-opacity="0.62" stroke-dasharray="3 2.5"/><path d="M204.0,159.0 C258.0,159.0 421.7,159.9 469.7,159.9" fill="none" stroke="#b4b4be" stroke-width="1.2" stroke-opacity="0.62" stroke-dasharray="3 2.5"/>
+    <path d="M204.0,247.0 C258.0,247.0 371.7,177.4 419.7,177.4" fill="none" stroke="#7a7a88" stroke-width="1.2" stroke-opacity="0.6"/><path d="M204.0,247.0 C258.0,247.0 387.6,184.8 435.6,184.8" fill="none" stroke="#7a7a88" stroke-width="1.2" stroke-opacity="0.6"/><path d="M204.0,247.0 C258.0,247.0 358.8,200.0 406.8,200.0" fill="none" stroke="#7a7a88" stroke-width="1.2" stroke-opacity="0.6"/><path d="M204.0,247.0 C258.0,247.0 367.2,213.5 415.2,213.5" fill="none" stroke="#7a7a88" stroke-width="1.2" stroke-opacity="0.6"/>
+  </g>
+
+  <!-- Knockout labels for drive weights -->
+  <g font-size="11">
+    <rect x="218" y="64" width="68" height="19" fill="#000000" fill-opacity="0.92"/>
+    <text x="221" y="77" fill="#ef4444">g<tspan dy="2.5" font-size="8.5">in</tspan><tspan dy="-2.5"> w</tspan><tspan dy="-3.5" font-size="8.5">(k)</tspan></text>
+
+    <rect x="218" y="146" width="52" height="19" fill="#000000" fill-opacity="0.92"/>
+    <text x="221" y="159" fill="#d4d4de">w<tspan dy="2.5" font-size="8.5">beat</tspan></text>
+
+    <rect x="218" y="229" width="44" height="19" fill="#000000" fill-opacity="0.92"/>
+    <text x="221" y="242" fill="#b4b4be">I<tspan dy="2.5" font-size="8.5">ext</tspan></text>
+  </g>
+
+  <!-- Card 1: Keymaps -->
+  <g transform="translate(16, 34)">
+    <rect width="188" height="74" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="20" fill="#f0f0f3" font-size="11.5">Keymaps</text>
+    <text x="12" y="34" fill="#8b8b96" font-size="10.5">Hold or pulse</text>
+    <g transform="translate(12, 44)" font-size="10.5" text-anchor="middle">
+      <rect x="0" y="0" width="21" height="20" fill="#1e0d0f" stroke="#ef4444" stroke-width="1"/>
+      <text x="10.5" y="14" fill="#fca5a5">A</text>
+      <rect x="26" y="0" width="21" height="20" fill="#1e0d0f" stroke="#ef4444" stroke-width="1"/>
+      <text x="36.5" y="14" fill="#fca5a5">S</text>
+      <rect x="52" y="0" width="21" height="20" fill="#121216" stroke="#32323c" stroke-width="1"/>
+      <text x="62.5" y="14" fill="#8b8b96">D</text>
+      <rect x="78" y="0" width="21" height="20" fill="#121216" stroke="#32323c" stroke-width="1"/>
+      <text x="88.5" y="14" fill="#8b8b96">F</text>
+    </g>
+    <path d="M122,60 L132,60 L132,47 L153,47 L153,60 L163,60 L163,47 L176,47" fill="none" stroke="#ef4444" stroke-width="1.4"/>
+    <circle cx="188" cy="37" r="3" fill="#ef4444"/>
+  </g>
+
+  <!-- Card 2: Metronome -->
+  <g transform="translate(16, 122)">
+    <rect width="188" height="74" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="20" fill="#f0f0f3" font-size="11.5">Metronome</text>
+    <text x="12" y="34" fill="#8b8b96" font-size="10.5">Fixed BPM</text>
+    <g transform="translate(12, 44)" fill="none" stroke="#d4d4de" stroke-width="1.2">
+      <polygon points="5,1 13,1 16,19 2,19"/>
+      <line x1="9" y1="16" x2="14.5" y2="4"/>
+      <circle cx="12.6" cy="8" r="1.4" fill="#d4d4de" stroke="none"/>
+    </g>
+    <path d="M40,60 L53,60 L53,47 L60,47 L60,60 L84,60 L84,47 L91,47 L91,60 L115,60 L115,47 L122,47 L122,60 L146,60 L146,47 L153,47 L153,60 L176,60" fill="none" stroke="#d4d4de" stroke-width="1.3"/>
+    <circle cx="188" cy="37" r="3" fill="#b4b4be"/>
+  </g>
+
+  <!-- Card 3: Poke & camera -->
+  <g transform="translate(16, 210)">
+    <rect width="188" height="74" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="20" fill="#f0f0f3" font-size="11.5">Poke &amp; camera</text>
+    <text x="12" y="34" fill="#8b8b96" font-size="10.5">Spatial or motion</text>
+    <g transform="translate(24, 54)">
+      <circle cx="0" cy="0" r="2.8" fill="#a0a0ac"/>
+      <circle cx="0" cy="0" r="7.5" fill="none" stroke="#a0a0ac" stroke-width="1.1" stroke-dasharray="2.5 2"/>
+      <circle cx="0" cy="0" r="12" fill="none" stroke="#a0a0ac" stroke-width="0.9" stroke-opacity="0.45"/>
+    </g>
+    <g transform="translate(54, 44)">
+      <rect x="0" y="0" width="6" height="6" fill="#2a2a33" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="7" y="0" width="6" height="6" fill="#a0a0ac" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="14" y="0" width="6" height="6" fill="#4f4f5c" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="0" y="7" width="6" height="6" fill="#a0a0ac" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="7" y="7" width="6" height="6" fill="#d4d4de" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="14" y="7" width="6" height="6" fill="#18181d" stroke="#2c2c35" stroke-width="0.6"/>
+      <rect x="0" y="14" width="6" height="6" fill="#18181d" stroke="#2c2c35" stroke-width="0.6"/>
+      <rect x="7" y="14" width="6" height="6" fill="#3b3b47" stroke="#18181d" stroke-width="0.6"/>
+      <rect x="14" y="14" width="6" height="6" fill="#7a7a88" stroke="#18181d" stroke-width="0.6"/>
+    </g>
+    <text x="86" y="57" fill="#8b8b96" font-size="10.5">r, falloff</text>
+    <circle cx="188" cy="37" r="3" fill="#8b8b96"/>
+  </g>
+
+  <!-- Right disk -->
+  <g>
+    <circle cx="426.0" cy="154.0" r="94.0" fill="#050507" stroke="#2d2d36" stroke-width="1.2"/>
+    <circle cx="432.7" cy="154.0" r="3.9" fill="#23232b"/><circle cx="417.4" cy="161.9" r="3.9" fill="#292932"/><circle cx="427.3" cy="139.0" r="3.9" fill="#32323d"/><circle cx="436.8" cy="168.1" r="3.9" fill="#23232b"/><circle cx="452.0" cy="163.5" r="3.9" fill="#32323d"/><circle cx="398.9" cy="165.2" r="3.9" fill="#23232b"/><circle cx="455.5" cy="178.9" r="3.9" fill="#292932"/><circle cx="389.0" cy="179.7" r="3.9" fill="#292932"/><circle cx="436.1" cy="109.1" r="3.9" fill="#32323d"/><circle cx="449.4" cy="194.8" r="3.9" fill="#23232b"/><circle cx="471.7" cy="178.0" r="3.9" fill="#32323d"/><circle cx="375.2" cy="167.4" r="3.9" fill="#23232b"/><circle cx="387.5" cy="195.6" r="3.9" fill="#32323d"/><circle cx="426.3" cy="96.6" r="3.9" fill="#23232b"/><circle cx="465.1" cy="197.1" r="3.9" fill="#292932"/><circle cx="367.3" cy="148.6" r="3.9" fill="#32323d"/><circle cx="485.8" cy="170.4" r="3.9" fill="#23232b"/><circle cx="370.2" cy="182.6" r="3.9" fill="#292932"/><circle cx="448.0" cy="94.6" r="3.9" fill="#32323d"/><circle cx="450.2" cy="213.4" r="3.9" fill="#23232b"/><circle cx="392.5" cy="211.1" r="3.9" fill="#23232b"/><circle cx="412.0" cy="88.6" r="3.9" fill="#292932"/><circle cx="481.1" cy="193.1" r="3.9" fill="#32323d"/><circle cx="358.3" cy="162.4" r="3.9" fill="#23232b"/><circle cx="470.6" cy="101.6" r="3.9" fill="#292932"/><circle cx="428.5" cy="223.5" r="3.9" fill="#32323d"/><circle cx="496.7" cy="157.6" r="3.9" fill="#292932"/><circle cx="370.9" cy="199.5" r="3.9" fill="#32323d"/><circle cx="436.0" cy="82.6" r="3.9" fill="#23232b"/><circle cx="467.2" cy="213.9" r="3.9" fill="#292932"/><circle cx="354.6" cy="137.6" r="3.9" fill="#32323d"/><circle cx="490.3" cy="117.6" r="3.9" fill="#23232b"/><circle cx="403.0" cy="224.9" r="3.9" fill="#292932"/><circle cx="394.8" cy="85.6" r="3.9" fill="#32323d"/><circle cx="495.7" cy="183.6" r="3.9" fill="#23232b"/><circle cx="354.1" cy="179.5" r="3.9" fill="#292932"/><circle cx="462.1" cy="86.1" r="3.9" fill="#32323d"/><circle cx="445.4" cy="229.0" r="3.9" fill="#23232b"/><circle cx="360.5" cy="111.5" r="3.9" fill="#292932"/><circle cx="503.6" cy="141.1" r="3.9" fill="#32323d"/><circle cx="377.2" cy="216.4" r="3.9" fill="#23232b"/><circle cx="419.8" cy="74.4" r="3.9" fill="#292932"/><circle cx="484.7" cy="208.9" r="3.9" fill="#32323d"/><circle cx="345.1" cy="153.2" r="3.9" fill="#23232b"/><circle cx="486.6" cy="99.6" r="3.9" fill="#292932"/><circle cx="418.0" cy="235.6" r="3.9" fill="#32323d"/><circle cx="376.4" cy="88.0" r="3.9" fill="#23232b"/><circle cx="507.7" cy="169.3" r="3.9" fill="#292932"/><circle cx="355.0" cy="198.2" r="3.9" fill="#32323d"/><circle cx="448.7" cy="72.9" r="3.9" fill="#23232b"/><circle cx="464.3" cy="229.6" r="3.9" fill="#292932"/>
+    <circle cx="420.2" cy="194.6" r="28.6" fill="none" stroke="#8b8b96" stroke-width="1" stroke-dasharray="3 2.5"/>
+    <circle cx="419.7" cy="177.4" r="4.0" fill="#b4b4be"/><circle cx="435.6" cy="184.8" r="4.0" fill="#b4b4be"/><circle cx="405.2" cy="183.6" r="4.0" fill="#b4b4be"/><circle cx="424.1" cy="195.9" r="4.0" fill="#b4b4be"/><circle cx="406.8" cy="200.0" r="4.0" fill="#b4b4be"/><circle cx="435.2" cy="207.4" r="4.0" fill="#b4b4be"/><circle cx="415.2" cy="213.5" r="4.0" fill="#b4b4be"/>
+    <circle cx="444.8" cy="142.0" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="439.1" cy="126.1" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="460.1" cy="146.5" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="455.0" cy="125.2" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="469.7" cy="159.9" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="470.4" cy="133.5" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="454.8" cy="109.1" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="481.6" cy="149.4" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="473.6" cy="117.9" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/><circle cx="488.6" cy="134.7" r="4.3" fill="#141418" stroke="#d4d4de" stroke-width="1.25"/>
+    <circle cx="406.1" cy="150.5" r="4.3" fill="#ef4444"/><circle cx="414.0" cy="130.9" r="4.3" fill="#ef4444"/><circle cx="396.9" cy="137.2" r="4.3" fill="#ef4444"/><circle cx="421.2" cy="116.9" r="4.3" fill="#ef4444"/><circle cx="386.3" cy="155.6" r="4.3" fill="#ef4444"/><circle cx="398.4" cy="121.0" r="4.3" fill="#ef4444"/><circle cx="380.3" cy="139.4" r="4.3" fill="#ef4444"/><circle cx="408.8" cy="106.3" r="4.3" fill="#ef4444"/><circle cx="382.5" cy="120.3" r="4.3" fill="#ef4444"/><circle cx="393.4" cy="102.2" r="4.3" fill="#ef4444"/><circle cx="367.4" cy="126.2" r="4.3" fill="#ef4444"/><circle cx="376.8" cy="104.0" r="4.3" fill="#ef4444"/>
+    <path d="M 380 263 A 118 118 0 0 0 472 263" fill="none" stroke="#8b8b96" stroke-width="1.15"/>
+    <polygon points="478,260 468,259 472,267" fill="#8b8b96"/>
+    <text x="426" y="292" text-anchor="middle" fill="#b4b4be" font-size="11">W h(t) + I(t)</text>
+  </g>
+</svg>
+          <!-- END:schematic_control -->
           </div>
-          <figcaption class="keymap-caption">
-            <span class="keymap-caption-primary">External drive · <em>I</em>(<em>t</em>) = <em>I</em><sub>key</sub>(<em>t</em>) + <em>I</em><sub>metro</sub>(<em>t</em>) + <em>I</em><sub>ext</sub>(<em>t</em>)</span>
-            <span>Weighted projections onto disk subsets</span>
+          <figcaption class="diagram-caption">
+            <span class="diagram-caption-primary">External drive <em>I</em>(<em>t</em>) = <em>I</em><sub>key</sub>(<em>t</em>) + <em>I</em><sub>beat</sub>(<em>t</em>) + <em>I</em><sub>ext</sub>(<em>t</em>)</span>
+            <span>Red marks Pick Mode targets</span>
           </figcaption>
         </figure>
 
-        <div>
-          <ul class="feature-list">
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-red" aria-hidden="true"></span>
-                <strong class="item-title">Keyboard control &amp; custom keymaps</strong>
-              </div>
-              <p class="item-desc">
-                Paint arbitrary neuron subsets directly onto the disk—or sample random sets—and bind each subset to any keyboard key with scaled weights <em>g</em><sub>in</sub><em>w</em><sup>(<em>k</em>)</sup>. Hold multiple keys polyphonically in <em>Hold</em> or <em>Pulse</em> mode with zero conflicting default hotkeys, and save full keymap rigs in snapshots.
-              </p>
-            </li>
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-purple" aria-hidden="true"></span>
-                <strong class="item-title">Metronome</strong>
-              </div>
-              <p class="item-desc">
-                Inject a BPM-locked binary pulse (default 65 BPM) through scaled random weights onto any chosen neuron subset to establish repeating rhythms or measure stimulus-dependent chaos suppression.
-              </p>
-            </li>
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-green" aria-hidden="true"></span>
-                <strong class="item-title">Direct poke &amp; live camera</strong>
-              </div>
-              <p class="item-desc">
-                Clamp individual units or spatial patches via single-click or hold-until-release pokes (tunable strength, radius, and Gaussian or uniform falloff), or stream live webcam motion, contrast, and luminance onto retinotopic, random, or hand-picked neurons.
-              </p>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="feature-section" aria-label="Listening and audio audit">
-      <h2 class="section-label">Listening &amp; audio audit</h2>
-      <div class="feature-grid is-text-left">
-        <div>
-          <ul class="feature-list">
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-green" aria-hidden="true"></span>
-                <strong class="item-title">Audit dynamics by ear</strong>
-              </div>
-              <p class="item-desc">
-                Tap any neuron in <strong>Listen</strong> mode to monitor its state <em>h</em><sub>i</sub>(<em>t</em>) or synaptic drive <em>u</em><sub>i</sub>(<em>t</em>) against a tunable threshold <em>θ</em> (↑ Rise, ↓ Fall, or ↕ Both) with refractory gating—modeled on electrophysiology spike monitors so you can hear rhythm lock, drift, and chaos transitions in real time.
-              </p>
-            </li>
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-neutral" aria-hidden="true"></span>
-                <strong class="item-title">E major 7 tones &amp; synth voices</strong>
-              </div>
-              <p class="item-desc">
-                Networks launch with four spatially distributed probes tuned to an <strong>E major 7</strong> chord (<code>E4 · G♯4 · B4 · D♯5</code>), alongside <em>Click</em>, <em>Ping</em>, and <em>Pop</em> synth voices with continuous pitch adjustment from 110 Hz to 1200 Hz.
-              </p>
-            </li>
-            <li>
-              <div class="feature-head">
-                <span class="channel-swatch swatch-purple" aria-hidden="true"></span>
-                <strong class="item-title">Built-in &amp; custom audio samples</strong>
-              </div>
-              <p class="item-desc">
-                Switch any probe to <strong>Sample</strong> mode to trigger a built-in hip-hop drum kit (<em>Kick</em>, <em>Snare</em>, <em>Closed Hat</em>, <em>Open Hat</em>) or upload your own <code>WAV</code>, <code>MP3</code>, <code>OGG</code>, or <code>M4A</code> samples directly in the browser.
-              </p>
-            </li>
-          </ul>
-        </div>
-
-        <figure class="keymap-figure">
-          <div class="keymap-shot-wrap">
-            <img
-              class="keymap-shot"
-              src="schematic_listen.svg"
-              width="620"
-              height="340"
-              alt="Schematic of audio auditing: four probed neurons on the circular disk feed live traces into a threshold-crossing detector with refractory gating, routing triggers to E major 7 tones, synth spike voices, built-in hip-hop drum samples, or uploaded custom audio files"
-            />
-          </div>
-          <figcaption class="keymap-caption">
-            <span class="keymap-caption-primary">Threshold readout · <em>h</em><sub>i</sub>(<em>t</em>) crossing <em>θ</em></span>
-            <span>Emaj7 tones · Synth · Drum &amp; custom samples</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="context-section" aria-label="Theoretical context">
-      <h2 class="section-label">Context</h2>
-      <div class="context-grid">
-        <div class="col col-left">
-          <h3 class="col-heading">Relation to modern sequence models</h3>
-          <p class="prose">
-            Transformers carry no fixed-size recurrent hidden state across tokens, relying on explicit pairwise attention over a growing context cache. Modern structured state-space models restore fixed-size recurrence, but constrain transitions to linear dynamics with spectra inside the unit disk for stable long-range propagation.
-          </p>
-          <p class="prose">
-            Nonlinear autonomous random RNNs operate in a distinct regime. Fixed high-dimensional recurrent feedback produces transient and chaotic dynamics near criticality that serve as a computational substrate in reservoir computing and FORCE learning.
-          </p>
-        </div>
-        <div class="col col-right">
-          <h3 class="col-heading">Canonical model in theoretical neuroscience</h3>
-          <p class="prose">
-            Sompolinsky, Crisanti, and Sommers networks remain central to systems neuroscience because a minimal unstructured circuit reproduces persistent irregular cortical activity, broad autocorrelation timescales near criticality, and stimulus-driven suppression of ongoing neural variability.
-          </p>
-          <p class="prose">
-            Mean-field tractability makes the model an enduring testbed for mechanistic analysis of recurrent computation, dynamical stability, and sensitivity to external drive.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="columns" aria-label="Reproducible experiments and inspection tools">
-      <div class="col col-left">
-        <h2 class="section-label">Phenomena to probe</h2>
-        <ul class="item-list">
-          <li class="numbered-item">
-            <span class="item-index">01</span>
-            <div>
-              <strong class="item-title">Phase transition at criticality</strong>
-              <p class="item-desc">
-                Sweep <em>G</em> across <em>G</em><sub>c</sub> = 1 (<code>tanh</code>) to observe exponential decay give way to slow critical reverberation and sustained irregular trajectories; compare against 2<em>σ</em>(<em>u</em>) − 1 (<em>G</em><sub>c</sub> = 2) and unbounded <code>ReLU</code>.
-              </p>
-            </div>
-          </li>
-          <li class="numbered-item">
-            <span class="item-index">02</span>
-            <div>
-              <strong class="item-title">Perturbation sensitivity</strong>
-              <p class="item-desc">
-                Deliver single-unit or localized state pokes to extremal activity while tracking <em>h</em><sub>i</sub>(<em>t</em>) and synaptic drive <em>u</em><sub>i</sub>(<em>t</em>) to contrast rapid damping below threshold with persistent divergence above it.
-              </p>
-            </div>
-          </li>
-          <li class="numbered-item">
-            <span class="item-index">03</span>
-            <div>
-              <strong class="item-title">Chaos suppression by external drive</strong>
-              <p class="item-desc">
-                Enable the BPM-locked Metronome, polyphonic Keymaps, or live Camera projection and raise input gain <em>g</em><sub>in</sub> to observe external drive entrain and suppress autonomous chaos.
-              </p>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="col col-right">
-        <h2 class="section-label">Views &amp; inspection</h2>
-        <ul class="item-list">
+        <ul class="feature-list">
           <li>
-            <strong class="item-title">Population &amp; matrix views</strong>
-            <p class="item-desc">
-              Switch between the circular Vogel-disk layout, a time-unrolled population heatmap sortable by index, coordinates, or activity RMS, and direct visualization of the recurrent weight matrix <em>W</em>.
+            <strong class="feature-title">Keyboard &amp; custom keymaps</strong>
+            <p class="body-copy">
+              Paint arbitrary neuron subsets directly onto the disk, or sample random sets, and bind each subset to any keyboard key with scaled weights <em>g</em><sub>in</sub><em>w</em><sup>(<em>k</em>)</sup>. Hold multiple keys polyphonically in Hold or Pulse mode with no conflicting default hotkeys, and save full keymap rigs in snapshots.
             </p>
           </li>
           <li>
-            <strong class="item-title">Live 4-unit oscilloscope</strong>
-            <p class="item-desc">
-              Pin up to four neurons simultaneously (<code>Shift</code>+click) to plot live <em>h</em>(<em>t</em>) and <em>u</em>(<em>t</em>) traces over adjustable step windows alongside degree and activity statistics.
+            <strong class="feature-title">Metronome</strong>
+            <p class="body-copy">
+              Inject a BPM-locked binary beat (default 65 BPM) through scaled random weights onto any chosen neuron subset to establish repeating rhythms or measure stimulus-driven chaos suppression.
             </p>
           </li>
           <li>
-            <strong class="item-title">Snapshots &amp; JSON export</strong>
-            <p class="item-desc">
-              Save complete networks—including random seed, parameters, audio probes, and custom keymaps—to local browser storage or export and reload reproducible JSON snapshots.
+            <strong class="feature-title">Direct poke &amp; camera</strong>
+            <p class="body-copy">
+              Clamp single units or spatial patches via single-click or hold-until-release pokes (tunable strength, radius, and Gaussian or uniform falloff), or stream live webcam motion, contrast, and luminance onto retinotopic, random, or hand-picked neurons.
             </p>
           </li>
         </ul>
       </div>
     </section>
 
-    <section class="refs-section" aria-label="Selected literature">
-      <h2 class="section-label">Selected literature</h2>
-      <ol class="ref-list">
-        <li>
-          <span class="ref-index">1.</span>
-          <span>Sompolinsky, H., Crisanti, A., &amp; Sommers, H. J. (1988). <cite>Chaos in Random Neural Networks.</cite> Physical Review Letters, 61(3), 259–262. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevLett.61.259">doi:10.1103/PhysRevLett.61.259</a></span>
-        </li>
-        <li>
-          <span class="ref-index">2.</span>
-          <span>Sussillo, D., &amp; Abbott, L. F. (2009). <cite>Generating Coherent Patterns of Activity from Chaotic Neural Networks.</cite> Neuron, 63(4), 544–557. <a class="ref-doi" href="https://doi.org/10.1016/j.neuron.2009.07.018">doi:10.1016/j.neuron.2009.07.018</a></span>
-        </li>
-        <li>
-          <span class="ref-index">3.</span>
-          <span>Rajan, K., Abbott, L. F., &amp; Sompolinsky, H. (2010). <cite>Stimulus-Dependent Suppression of Chaos in Recurrent Neural Networks.</cite> Physical Review E, 82(1), 011903. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevE.82.011903">doi:10.1103/PhysRevE.82.011903</a></span>
-        </li>
-        <li>
-          <span class="ref-index">4.</span>
-          <span>Kadmon, J., &amp; Sompolinsky, H. (2015). <cite>Transition to Chaos in Random Neuronal Networks.</cite> Physical Review X, 5(4), 041030. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevX.5.041030">doi:10.1103/PhysRevX.5.041030</a></span>
-        </li>
-      </ol>
+    <section class="band" aria-labelledby="listening-heading">
+      <h2 class="section-heading" id="listening-heading">Listening to single units</h2>
+      <div class="split-grid is-text-left">
+        <ul class="feature-list">
+          <li>
+            <strong class="feature-title">Threshold spike monitor</strong>
+            <p class="body-copy">
+              Tap any neuron in Listen mode to track its activity <em>h</em><sub>i</sub>(<em>t</em>) or synaptic drive <em>u</em><sub>i</sub>(<em>t</em>) against a tunable threshold <em>θ</em> (rising, falling, or both) with refractory gating, modeled on electrophysiology spike monitors.
+            </p>
+          </li>
+          <li>
+            <strong class="feature-title">E major 7 tones &amp; synth voices</strong>
+            <p class="body-copy">
+              New networks start with four spatially distributed probes tuned to an E major 7 chord (<code>E4, G♯4, B4, D♯5</code>), alongside Click, Ping, and Pop voices with continuous pitch control from 110 Hz to 1200 Hz.
+            </p>
+          </li>
+          <li>
+            <strong class="feature-title">Drum kit &amp; custom samples</strong>
+            <p class="body-copy">
+              Switch any probe to Sample mode for a built-in hip-hop drum kit (Kick, Snare, Closed Hat, Open Hat) or upload your own <code>WAV</code>, <code>MP3</code>, <code>OGG</code>, or <code>M4A</code> audio files directly in the browser.
+            </p>
+          </li>
+        </ul>
+
+        <figure class="diagram-frame">
+          <div class="diagram-stage">
+            <!-- BEGIN:schematic_listen -->
+<svg class="schematic-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 315" width="540" height="315" role="img" aria-label="Two-stage audio monitor schematic showing a simulated single-unit trace crossing threshold theta to emit refractory-gated rising spike triggers into Emaj7 tones, synth voices, or drum and custom audio samples">
+  <rect width="540" height="315" fill="#000000"/>
+
+  <text x="16" y="19" fill="#8b8b96" font-size="10.5">Single-unit threshold detector</text>
+  <text x="344" y="19" fill="#8b8b96" font-size="10.5">Audio output</text>
+
+  <!-- Trace oscilloscope box -->
+  <g>
+    <rect x="16" y="34" width="294" height="184" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="28" y="54" fill="#f0f0f3" font-size="11.5">Unit h<tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5">(t)</tspan></text>
+    <text x="298" y="54" text-anchor="end" fill="#20d460" font-size="11">θ = +0.46</text>
+
+    <line x1="44.0" y1="136.0" x2="296.0" y2="136.0" stroke="#222228" stroke-width="1"/>
+    <line x1="44.0" y1="106.6" x2="296.0" y2="106.6" stroke="#20d460" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <text x="38" y="76.0" text-anchor="end" fill="#8b8b96" font-size="10.5">+1</text>
+    <text x="38" y="140.0" text-anchor="end" fill="#8b8b96" font-size="10.5">0</text>
+    <text x="38" y="203.0" text-anchor="end" fill="#8b8b96" font-size="10.5">−1</text>
+
+    <path d="M 44.0,130.6 L 45.7,121.9 L 47.4,114.9 L 49.1,111.4 L 50.8,111.8 L 52.5,115.6 L 54.1,121.2 L 55.8,127.2 L 57.5,132.2 L 59.2,134.7 L 60.9,133.9 L 62.6,130.0 L 64.3,124.2 L 66.0,118.0 L 67.7,112.5 L 69.4,108.6 L 71.1,106.4 L 72.8,105.6 L 74.4,105.8 L 76.1,106.0 L 77.8,105.0 L 79.5,102.0 L 81.2,96.7 L 82.9,90.5 L 84.6,85.0 L 86.3,81.1 L 88.0,78.6 L 89.7,77.6 L 91.4,78.4 L 93.0,82.9 L 94.7,93.8 L 96.4,111.6 L 98.1,132.2 L 99.8,150.8 L 101.5,165.3 L 103.2,175.4 L 104.9,182.0 L 106.6,185.7 L 108.3,186.9 L 110.0,186.0 L 111.7,183.1 L 113.3,179.5 L 115.0,177.0 L 116.7,176.4 L 118.4,176.4 L 120.1,175.7 L 121.8,173.0 L 123.5,167.4 L 125.2,158.5 L 126.9,146.9 L 128.6,134.9 L 130.3,126.4 L 131.9,124.9 L 133.6,130.7 L 135.3,140.4 L 137.0,149.9 L 138.7,156.5 L 140.4,158.8 L 142.1,156.6 L 143.8,150.8 L 145.5,143.2 L 147.2,135.5 L 148.9,129.2 L 150.6,125.0 L 152.2,123.5 L 153.9,124.7 L 155.6,128.3 L 157.3,133.4 L 159.0,139.3 L 160.7,145.2 L 162.4,150.5 L 164.1,155.1 L 165.8,158.6 L 167.5,161.1 L 169.2,162.7 L 170.8,163.6 L 172.5,164.5 L 174.2,166.2 L 175.9,169.4 L 177.6,174.3 L 179.3,180.3 L 181.0,185.9 L 182.7,190.1 L 184.4,192.9 L 186.1,194.3 L 187.8,194.3 L 189.4,192.0 L 191.1,185.6 L 192.8,173.2 L 194.5,155.8 L 196.2,137.1 L 197.9,120.3 L 199.6,107.0 L 201.3,97.2 L 203.0,90.7 L 204.7,86.8 L 206.4,85.1 L 208.1,85.7 L 209.7,88.3 L 211.4,91.7 L 213.1,93.9 L 214.8,94.4 L 216.5,94.2 L 218.2,94.7 L 219.9,97.2 L 221.6,102.8 L 223.3,112.0 L 225.0,123.9 L 226.7,135.9 L 228.3,143.4 L 230.0,143.6 L 231.7,137.3 L 233.4,128.0 L 235.1,119.3 L 236.8,113.6 L 238.5,112.0 L 240.2,114.8 L 241.9,120.7 L 243.6,127.9 L 245.3,134.8 L 247.0,140.2 L 248.6,143.1 L 250.3,142.9 L 252.0,139.9 L 253.7,134.8 L 255.4,128.7 L 257.1,122.7 L 258.8,117.5 L 260.5,113.5 L 262.2,110.8 L 263.9,109.3 L 265.6,108.8 L 267.2,108.6 L 268.9,107.8 L 270.6,105.7 L 272.3,101.5 L 274.0,95.5 L 275.7,89.1 L 277.4,83.9 L 279.1,80.3 L 280.8,78.1 L 282.5,77.3 L 284.2,78.4 L 285.9,83.0 L 287.5,93.5 L 289.2,110.3 L 290.9,130.0 L 292.6,148.2 L 294.3,162.9 L 296.0,173.6" fill="none" stroke="#f0f0f3" stroke-width="1.6" stroke-linejoin="round"/>
+    <line x1="70.9" y1="110.8" x2="70.9" y2="218" stroke="#20d460" stroke-width="0.95" stroke-opacity="0.35" stroke-dasharray="2 3"/><circle cx="70.9" cy="106.6" r="4.0" fill="#0a0a0c" stroke="#20d460" stroke-width="1.7"/><line x1="199.7" y1="110.8" x2="199.7" y2="218" stroke="#20d460" stroke-width="0.95" stroke-opacity="0.35" stroke-dasharray="2 3"/><circle cx="199.7" cy="106.6" r="4.0" fill="#0a0a0c" stroke="#20d460" stroke-width="1.7"/><line x1="269.9" y1="110.8" x2="269.9" y2="218" stroke="#20d460" stroke-width="0.95" stroke-opacity="0.35" stroke-dasharray="2 3"/><circle cx="269.9" cy="106.6" r="4.0" fill="#0a0a0c" stroke="#20d460" stroke-width="1.7"/>
+  </g>
+
+  <!-- Spike trigger rail -->
+  <g>
+    <rect x="16" y="230" width="294" height="68" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="28" y="250" fill="#8b8b96" font-size="10.5">Rise triggers (refractory gated)</text>
+    <line x1="44.0" y1="282" x2="296.0" y2="282" stroke="#2c2c35" stroke-width="1"/>
+    <line x1="70.9" y1="260" x2="70.9" y2="282" stroke="#20d460" stroke-width="2.2"/><line x1="199.7" y1="260" x2="199.7" y2="282" stroke="#20d460" stroke-width="2.2"/><line x1="269.9" y1="260" x2="269.9" y2="282" stroke="#20d460" stroke-width="2.2"/>
+  </g>
+
+  <!-- Routing bus -->
+  <g fill="none" stroke-width="1.25">
+    <path d="M310,259 L325,259 L325,73 L337,73" stroke="#20d460"/>
+    <path d="M325,166 L337,166" stroke="#8b8b96"/>
+    <path d="M325,259 L337,259" stroke="#8b8b96"/>
+  </g>
+  <polygon points="343,73 335,69.2 335,76.8" fill="#20d460"/>
+  <polygon points="343,166 335,162.2 335,169.8" fill="#8b8b96"/>
+  <polygon points="343,259 335,255.2 335,262.8" fill="#8b8b96"/>
+
+  <!-- Output Card 1: Emaj7 tones -->
+  <g transform="translate(344, 34)">
+    <rect width="180" height="78" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="21" fill="#f0f0f3" font-size="11.5">Emaj7 tones</text>
+    <text x="168" y="21" text-anchor="end" fill="#20d460" font-size="10.5">default</text>
+    <text x="12" y="38" fill="#b4b4be" font-size="10.5">E4, G♯4, B4, D♯5</text>
+    <path d="M12,60 Q22,46 32,60 T52,60 T72,60 T92,60 T112,60 T132,60" fill="none" stroke="#20d460" stroke-width="1.4"/>
+  </g>
+
+  <!-- Output Card 2: Synth voices -->
+  <g transform="translate(344, 127)">
+    <rect width="180" height="78" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="21" fill="#f0f0f3" font-size="11.5">Synth voices</text>
+    <text x="12" y="38" fill="#b4b4be" font-size="10.5">Click, ping, pop</text>
+    <path d="M12,60 L26,60 L30,45 L35,69 L40,51 L45,63 L50,58 L57,60 L120,60" fill="none" stroke="#b4b4be" stroke-width="1.35"/>
+  </g>
+
+  <!-- Output Card 3: Drum & custom -->
+  <g transform="translate(344, 220)">
+    <rect width="180" height="78" fill="#0a0a0c" stroke="#32323c" stroke-width="1"/>
+    <text x="12" y="21" fill="#f0f0f3" font-size="11.5">Drum &amp; custom</text>
+    <text x="12" y="38" fill="#b4b4be" font-size="10.5">Kick, snare, hats</text>
+    <g transform="translate(12, 48)" stroke="#b4b4be" stroke-width="1.6">
+      <line x1="0" y1="9" x2="0" y2="11"/>
+      <line x1="4" y1="2" x2="4" y2="18"/>
+      <line x1="8" y1="0" x2="8" y2="20"/>
+      <line x1="12" y1="4" x2="12" y2="16"/>
+      <line x1="16" y1="6" x2="16" y2="14"/>
+      <line x1="20" y1="7" x2="20" y2="13"/>
+      <line x1="24" y1="8" x2="24" y2="12"/>
+      <line x1="28" y1="9" x2="28" y2="11"/>
+    </g>
+    <rect x="52" y="48" width="116" height="20" fill="#141418" stroke="#3a3a45" stroke-width="1"/>
+    <text x="110" y="62" text-anchor="middle" fill="#d4d4de" font-size="10.5">+ WAV / MP3</text>
+  </g>
+</svg>
+          <!-- END:schematic_listen -->
+          </div>
+          <figcaption class="diagram-caption">
+            <span class="diagram-caption-primary">Simulated chaotic trace crossing threshold <em>θ</em></span>
+            <span>Tones, synth, or samples</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="model-band" id="model" aria-labelledby="model-heading">
+      <h2 class="section-heading" id="model-heading">Model, context &amp; literature</h2>
+      <div class="model-grid">
+        <div>
+          <div class="equation-card" role="group" aria-label="Network dynamics equations">
+            <div class="equation-line">
+              <span class="nowrap"><em>h</em>(<em>t</em> + 1) = (1 − <em>α</em>) <em>h</em>(<em>t</em>)</span>
+              <span class="nowrap">+ <em>α</em> <em>φ</em>(<em>W</em> <em>h</em>(<em>t</em>) + <em>I</em>(<em>t</em>) + <em>σ</em> <em>ξ</em>(<em>t</em>))</span>
+            </div>
+            <div class="equation-line">
+              <span class="nowrap"><em>W</em><sub>ij</sub> ~ <span class="math-dist">𝒩</span>(0, <em>G</em><sup>2</sup> / [<em>p</em>(<em>N</em> − 1)]),</span>
+              <span class="nowrap"><em>p</em> = 1 − <em>s</em>, <em>W</em><sub>ii</sub> = 0 ⇒ <em>ρ</em>(<em>W</em>) ≈ <em>G</em></span>
+            </div>
+            <p class="equation-note">
+              <span class="eq-term"><em>φ</em> = tanh:</span> <em>G</em><sub>c</sub> = 1 (<em>G</em> &lt; 1 decay, <em>G</em> ≈ 1 critical slowing, <em>G</em> &gt; 1 chaos).
+              <span class="eq-term">Centered sigmoid 2<em>σ</em>(<em>u</em>) − 1:</span> <em>G</em><sub>c</sub> = 2.
+              <span class="eq-term">ReLU:</span> diverges above <span class="nowrap"><em>G</em><sub>c</sub> = √2</span> at <span class="nowrap"><em>α</em> = 1.</span>
+              Leaky step <em>α</em> ∈ (0, 1] gives retention 1 − <em>α</em> (timescale ~1/<em>α</em> steps).
+            </p>
+          </div>
+
+          <h3 class="subsection-heading">Views &amp; snapshots</h3>
+          <p class="body-copy views-note">
+            Switch between the circular disk, a sortable Neurons × Steps heatmap, and the recurrent weight matrix <em>W</em>. Pin up to four units (<code>Shift</code>+click) on the live oscilloscope for <em>h</em>(<em>t</em>) and <em>u</em>(<em>t</em>) traces, and save or export reproducible JSON snapshots including seeds, audio probes, and keymaps.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="subsection-heading">Theoretical context</h3>
+          <p class="body-copy">
+            Transformers carry no fixed-size recurrent state across tokens, relying on pairwise attention over a growing context cache. Structured state-space models restore fixed-size recurrence, but constrain transitions to linear spectra inside the unit disk. Nonlinear autonomous random RNNs operate differently: fixed high-dimensional feedback generates transient and chaotic activity useful in reservoir computing and FORCE learning.
+          </p>
+          <p class="body-copy">
+            In systems neuroscience, Sompolinsky, Crisanti, and Sommers networks remain a canonical model because a minimal unstructured circuit reproduces irregular spontaneous activity, long autocorrelation timescales near criticality, and stimulus-driven suppression of ongoing neural variability.
+          </p>
+        </div>
+      </div>
+
+      <div class="refs-wrap">
+        <h3 class="subsection-heading">Selected literature</h3>
+        <ol class="ref-list">
+          <li>
+            <span class="ref-index">1.</span>
+            <span>Sompolinsky, H., Crisanti, A., &amp; Sommers, H. J. (1988). <cite>Chaos in Random Neural Networks.</cite> Physical Review Letters, 61(3), 259–262. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevLett.61.259">doi:10.1103/PhysRevLett.61.259</a></span>
+          </li>
+          <li>
+            <span class="ref-index">2.</span>
+            <span>Sussillo, D., &amp; Abbott, L. F. (2009). <cite>Generating Coherent Patterns of Activity from Chaotic Neural Networks.</cite> Neuron, 63(4), 544–557. <a class="ref-doi" href="https://doi.org/10.1016/j.neuron.2009.07.018">doi:10.1016/j.neuron.2009.07.018</a></span>
+          </li>
+          <li>
+            <span class="ref-index">3.</span>
+            <span>Rajan, K., Abbott, L. F., &amp; Sompolinsky, H. (2010). <cite>Stimulus-Dependent Suppression of Chaos in Recurrent Neural Networks.</cite> Physical Review E, 82(1), 011903. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevE.82.011903">doi:10.1103/PhysRevE.82.011903</a></span>
+          </li>
+          <li>
+            <span class="ref-index">4.</span>
+            <span>Kadmon, J., &amp; Sompolinsky, H. (2015). <cite>Transition to Chaos in Random Neuronal Networks.</cite> Physical Review X, 5(4), 041030. <a class="ref-doi" href="https://doi.org/10.1103/PhysRevX.5.041030">doi:10.1103/PhysRevX.5.041030</a></span>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <footer class="page-footer">
-      <div class="footer-meta">
-        <a class="footer-author" href="../">Joshua Brendan Melander</a>
-        <p class="footer-note">Planned extensions: online Hebbian / three-factor plasticity and offline synaptic pruning.</p>
-      </div>
+      <a class="footer-author" href="../">Joshua Brendan Melander</a>
       <a class="footer-launch" href="app/">
         <span>Launch Observatory</span>
         <span aria-hidden="true">→</span>
       </a>
     </footer>
   </main>
+
+  <script>
+    (function () {
+      const heroCta = document.getElementById("hero-launch");
+      const topCta = document.getElementById("topbar-launch");
+      if (!heroCta || !topCta || !("IntersectionObserver" in window)) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          topCta.classList.toggle("is-solid", !entries[0].isIntersecting);
+        },
+        { rootMargin: "-48px 0px 0px 0px", threshold: 0 }
+      );
+      obs.observe(heroCta);
+    })();
+  </script>
 </body>
 </html>
