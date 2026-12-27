@@ -146,10 +146,10 @@
 
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(180px, 220px);
-      gap: 48px;
+      grid-template-columns: minmax(0, 1.35fr) clamp(140px, 21vw, 220px);
+      gap: clamp(20px, 4vw, 48px);
       align-items: center;
-      padding: 52px 0 48px;
+      padding: clamp(32px, 4.5vw, 52px) 0 clamp(32px, 4vw, 48px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -256,8 +256,8 @@
 
     .work-entry {
       display: grid;
-      grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
-      gap: 36px;
+      grid-template-columns: clamp(190px, 36vw, 390px) minmax(0, 1fr);
+      gap: clamp(18px, 3.2vw, 36px);
       align-items: center;
     }
 
@@ -381,6 +381,16 @@
       gap: 14px 20px;
     }
 
+    .software-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
     .launch-btn {
       display: inline-flex;
       align-items: center;
@@ -468,14 +478,10 @@
       }
 
       .hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-        padding: 28px 0 34px;
-      }
-
-      .portrait-frame {
-        order: -1;
-        width: 112px;
+        grid-template-columns: minmax(0, 1fr) clamp(104px, 22vw, 176px);
+        gap: 20px;
+        align-items: center;
+        padding: 30px 0 34px;
       }
 
       .lead {
@@ -496,12 +502,34 @@
       }
 
       .work-list {
-        gap: 34px;
+        gap: 30px;
       }
 
       .work-entry {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
+        grid-template-columns: clamp(148px, 36vw, 280px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .figure-plate {
+        padding: 7px 8px;
+      }
+
+      .diagram-caption {
+        padding: 7px 9px;
+        font-size: 9.5px;
+        gap: 3px 10px;
+      }
+
+      .work-title {
+        font-size: 0.98rem;
+        margin-bottom: 7px;
+      }
+
+      .body-copy {
+        font-size: 13.5px;
+        line-height: 1.56;
+        margin-bottom: 12px;
       }
 
       .launch-btn {
@@ -512,6 +540,115 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        padding: 0 14px 40px;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr) clamp(80px, 22vw, 108px);
+        gap: 16px;
+        align-items: start;
+        padding: 24px 0 28px;
+      }
+
+      h1 {
+        font-size: clamp(1.38rem, 5.2vw, 1.75rem);
+        margin-bottom: 10px;
+      }
+
+      .headline-accent {
+        font-size: clamp(0.95rem, 3.4vw, 1.15rem);
+      }
+
+      .lead {
+        font-size: 13.5px;
+        margin-bottom: 16px;
+      }
+
+      .portrait-frame {
+        padding: 4px;
+      }
+
+      .profile-links {
+        gap: 8px;
+      }
+
+      .profile-link {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+
+      .work-entry {
+        grid-template-columns: clamp(112px, 34vw, 180px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+
+      .figure-plate {
+        padding: 5px 6px;
+      }
+
+      .diagram-caption-secondary,
+      .caption-params {
+        display: none;
+      }
+
+      .work-title {
+        font-size: 0.93rem;
+        line-height: 1.35;
+        margin-bottom: 6px;
+      }
+
+      .body-copy {
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+
+      .secondary-link {
+        font-size: 11px;
+      }
+
+      .launch-btn {
+        height: 34px;
+        padding: 0 12px;
+        gap: 10px;
+        font-size: 12px;
+        min-width: 0;
+      }
+
+      .software-actions {
+        gap: 10px 14px;
+      }
+
+      .software-links {
+        gap: 14px;
+      }
+
+      .page-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .hero,
+      .work-entry {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .portrait-frame {
+        width: 96px;
+      }
+
+      .figure-link {
+        max-width: 220px;
       }
     }
   </style>
@@ -533,7 +670,7 @@
     <section class="hero" aria-label="Introduction">
       <div>
         <h1>
-          Joshua Brendan Melander, PhD
+          Joshua Brendan <span class="nowrap">Melander, PhD</span>
           <span class="headline-accent">Postdoc in the Pasca Lab at Stanford</span>
         </h1>
         <p class="lead">
@@ -564,7 +701,7 @@
               </div>
               <figcaption class="diagram-caption">
                 <span class="diagram-caption-primary">ICLR 2026</span>
-                <span>Receptive &amp; projective fields</span>
+                <span class="diagram-caption-secondary">Receptive &amp; projective fields</span>
               </figcaption>
             </figure>
           </a>
@@ -590,7 +727,7 @@
               </div>
               <figcaption class="diagram-caption">
                 <span class="diagram-caption-primary">bioRxiv 2026</span>
-                <span>Gaze &amp; V1 modulation</span>
+                <span class="diagram-caption-secondary">Gaze &amp; V1 modulation</span>
               </figcaption>
             </figure>
           </a>
@@ -615,7 +752,7 @@
               </div>
               <figcaption class="diagram-caption">
                 <span class="diagram-caption-primary">Cell Reports 2021</span>
-                <span>In vivo PSD-95 imaging</span>
+                <span class="diagram-caption-secondary">In vivo PSD-95 imaging</span>
               </figcaption>
             </figure>
           </a>
@@ -644,8 +781,8 @@
               <img src="rnn_observatory_fig.png" width="1200" height="800" alt="Simulated chaotic recurrent neural network disk and single-unit activity trace h(t)" />
             </div>
             <figcaption class="diagram-caption">
-              <span class="diagram-caption-primary">Simulated <code>tanh</code> (N=1600, G=1.45, α=0.25)</span>
-              <span>Browser simulator</span>
+              <span class="diagram-caption-primary">Simulated <code>tanh</code><span class="caption-params"> (N=1600, G=1.45, α=0.25)</span></span>
+              <span class="diagram-caption-secondary">Browser simulator</span>
             </figcaption>
           </figure>
         </a>
@@ -661,8 +798,10 @@
               <span>Launch app</span>
               <span class="launch-arrow" aria-hidden="true">→</span>
             </a>
-            <a class="secondary-link" href="rnn-observatory/">Overview</a>
-            <a class="secondary-link" href="https://github.com/jbmelander/rnn-observatory">Code ↗</a>
+            <span class="software-links">
+              <a class="secondary-link" href="rnn-observatory/">Overview</a>
+              <a class="secondary-link" href="https://github.com/jbmelander/rnn-observatory">Code ↗</a>
+            </span>
           </div>
         </div>
       </article>
